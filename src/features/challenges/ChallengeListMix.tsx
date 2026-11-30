@@ -27,6 +27,11 @@ const COLS = 'md:grid-cols-[2.75rem_minmax(0,1fr)_4rem_7.5rem_4.5rem_6.5rem_7rem
 
 /** Vista D · Mezcla: tabla densa de retos propios, con la racha, los últimos 7 días, los escudos y el
  *  estado de hoy a la vista sin abrir la ficha. En pantallas estrechas cada fila pasa a dos líneas. */
+/** Como `TITLE_TOUCH`, pero la fila de Mezcla recorta lo que sale de ella (`overflow-hidden`, por el
+ *  destello) y arriba solo tiene 6 px de relleno: la zona de 44 px crece 6 px hacia arriba y 14 hacia
+ *  abajo, sobre la línea de estado, que no es interactiva. En escritorio no hace nada. */
+const MIX_TITLE_TOUCH = 'relative -mt-1.5 -mb-3.5 min-h-11 pt-1.5 pb-3.5 md:my-0 md:py-0'
+
 export function ChallengeListMix({ items, today, playing, openId, onOpen, onToggleToday, header = true, label }: ChallengeListProps) {
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
@@ -122,7 +127,7 @@ function ChallengeRow({ item, today, play, open, onOpen, onToggleToday }: RowPro
           data-challenge-row={challenge.id}
           onClick={() => onOpen(challenge.id)}
           aria-haspopup="dialog"
-          className="min-h-6 min-w-0 truncate rounded-xs text-left text-ui font-medium text-text hover:underline md:min-h-0"
+          className={cn(MIX_TITLE_TOUCH, 'min-w-0 truncate rounded-xs text-left text-ui font-medium text-text hover:underline md:min-h-0')}
           title={challenge.title}
         >
           {challenge.title}

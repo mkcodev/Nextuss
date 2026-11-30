@@ -120,6 +120,10 @@ try {
     await vista(nombre)
     await sleep(500)
     ok(`[${nombre}] sin scroll horizontal a 375`, !(await scrollH()))
+    // Título de fila: zona de toque de 44 px y el toque en su borde (arriba y abajo) llega al botón.
+    const toque = await p.eval(`JSON.stringify([...document.querySelectorAll('[data-challenge-row]')].map((b) => { const r = b.getBoundingClientRect(); b.scrollIntoView({ block: 'center' }); const q = b.getBoundingClientRect(); const x = q.left + Math.min(8, q.width / 2); return { h: Math.round(r.height), arriba: b.contains(document.elementFromPoint(x, q.top + 2)), abajo: b.contains(document.elementFromPoint(x, q.bottom - 2)) } }))`)
+    const filas = JSON.parse(toque)
+    ok(`[${nombre}] títulos con zona de toque ≥ 44 px a 375`, filas.length > 0 && filas.every((f) => f.h >= 44 && f.arriba && f.abajo), toque)
   }
   const alto = await p.eval(`document.querySelector('[role=radiogroup][aria-label="Vista de los retos propios"] [role=radio]').getBoundingClientRect().height`)
   ok('selector ≥ 44 px de alto a 375', alto >= 44, `${alto}px`)

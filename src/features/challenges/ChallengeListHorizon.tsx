@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn'
 import { daysText, formatDayMonth } from '../../lib/challenges/calendar'
 import { barMarks, centerPct, elapsedDays, horizonRange, horizonTicks, leftPct, widthPct, type HorizonRange } from '../../lib/challenges/horizon'
 import { dateKey } from '../../lib/dates'
-import { FinishedGlyph, StatusIcon } from './listParts'
+import { FinishedGlyph, StatusIcon, TITLE_TOUCH } from './listParts'
 import { isLastDay, rowStatus } from './rowStatus'
 import { playFor } from './useCelebratedChallengeMark'
 import type { ChallengeItem } from './challengesData'
@@ -186,7 +186,7 @@ function HorizonRow({ item, today, range, todayLeft, play, open, onOpen, onToggl
             data-challenge-row={challenge.id}
             onClick={() => onOpen(challenge.id)}
             aria-haspopup="dialog"
-            className="block min-h-6 max-w-full truncate rounded-xs text-left text-ui font-medium text-text hover:underline"
+            className={cn(TITLE_TOUCH, 'block max-w-full truncate rounded-xs text-left text-ui font-medium text-text hover:underline md:min-h-6')}
             title={challenge.title}
           >
             {challenge.title}
