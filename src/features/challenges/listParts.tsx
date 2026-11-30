@@ -7,6 +7,11 @@ import type { RowStatus, RowStatusKey } from './rowStatus'
 import type { ChallengeItem } from './challengesData'
 
 /** Etiqueta pequeña junto al título («Último día»). */
+/** Zona de toque de 44 px en móvil para el título de una fila (abre la ficha) sin cambiar el texto ni el
+ *  sitio que ocupa: el relleno vertical la agranda y el margen negativo lo compensa. `relative` la pone
+ *  por encima de lo que tiene debajo, para que el toque llegue al botón. En escritorio no hace nada. */
+export const TITLE_TOUCH = 'relative -my-2.5 min-h-11 py-2.5 md:my-0 md:py-0'
+
 export const TAG = 'shrink-0 rounded-full px-2 text-2xs font-medium whitespace-nowrap'
 
 const STATUS_ICON: Record<RowStatusKey, ReactNode> = {

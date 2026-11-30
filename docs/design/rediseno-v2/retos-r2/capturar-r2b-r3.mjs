@@ -7,6 +7,7 @@
 // ejemplo desde Ajustes. Solo datos de demo: el repo es público.
 //   capturas: Cadena y Horizonte (con el selector), la celda «Retos» de Hoy y el reto cumplido (aviso y
 //             fila en «Terminados»). Comprueba consola limpia y que no hay scroll horizontal a 375.
+//   toque:    solo las tres vistas a 375 (títulos con zona de toque de 44 px), claro y oscuro.
 //   gif:      marcar el último día de un reto en /retos y en Hoy, normal y con movimiento reducido
 //             (ffmpeg en el PATH o en FFMPEG).
 import { execFileSync } from 'node:child_process'
@@ -149,6 +150,24 @@ async function capturas() {
   }
 }
 
+/** Títulos de fila con zona de toque de 44 px (las tres vistas, a 375, claro y oscuro). */
+async function toque() {
+  for (const t of ['light', 'dark']) {
+    await tema(t)
+    const n = t === 'light' ? 'claro' : 'oscuro'
+    await p.viewport(375, 812, true)
+    for (const [clave, nombre] of [['mezcla', 'Mezcla'], ['cadena', 'Cadena'], ['horizonte', 'Horizonte']]) {
+      await ir('/retos', 1400)
+      await vista(nombre)
+      await sleep(600)
+      await centrar('#retos-propios')
+      await sleep(300)
+      await guardar(`${clave}-${n}-375`)
+      if (await scrollH()) avisos.push(`Scroll horizontal en ${clave} ${n} 375`)
+    }
+  }
+}
+
 /** Graba la pantalla con el screencast del protocolo y la convierte en GIF. */
 async function grabar(nombre, accion) {
   const frames = []
@@ -213,7 +232,8 @@ try {
   await prepararDemo()
   if (modo === 'capturas') await capturas()
   else if (modo === 'gif') await gifs()
-  else throw new Error(`Modo «${modo}» desconocido (capturas|gif)`)
+  else if (modo === 'toque') await toque()
+  else throw new Error(`Modo «${modo}» desconocido (capturas|gif|toque)`)
   if (avisos.length) console.log('AVISOS:', avisos)
   console.log('Errores de consola:', p.errors.length ? p.errors : 'ninguno')
 } finally {

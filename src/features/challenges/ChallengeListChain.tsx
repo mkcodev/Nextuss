@@ -4,7 +4,7 @@ import { Celebration } from '../../design/primitives'
 import { cn } from '../../lib/cn'
 import { DAY_LABEL, chainCells, chainColumns, chainSummary, formatWeekdayDay, indexDays } from '../../lib/challenges/calendar'
 import { DayMark } from './DayMark'
-import { FinishedGlyph, StatusLabel, TAG } from './listParts'
+import { FinishedGlyph, StatusLabel, TAG, TITLE_TOUCH } from './listParts'
 import { isLastDay, progressText, rowStatus, type RowStatus } from './rowStatus'
 import { playFor } from './useCelebratedChallengeMark'
 import type { ChallengeItem } from './challengesData'
@@ -62,7 +62,7 @@ function ChainCard({ item, today, play, open, onOpen, onToggleToday }: CardProps
             data-challenge-row={challenge.id}
             onClick={() => onOpen(challenge.id)}
             aria-haspopup="dialog"
-            className="min-h-11 min-w-0 md:min-h-6 rounded-xs text-left text-ui font-semibold text-balance text-text hover:underline"
+            className={cn(TITLE_TOUCH, 'min-w-0 rounded-xs text-left text-ui font-semibold text-balance text-text hover:underline md:min-h-6')}
           >
             {challenge.title}
           </button>
