@@ -51,7 +51,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
           onClick={onToggleExpand}
           aria-hidden="true"
           tabIndex={-1}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition-colors"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border transition-colors"
           style={{ backgroundColor: `${project.color}14`, borderColor: `${project.color}33`, color: project.color }}
         >
           <Icon name={project.icon ?? 'folder'} size={19} strokeWidth={1.75} />
@@ -59,7 +59,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <Link to={`/proyectos/${project.id}`} className="truncate text-sm font-semibold text-text hover:underline">
+            <Link to={`/proyectos/${project.id}`} className="truncate text-ui font-semibold text-text hover:underline">
               {project.name}
             </Link>
             {overdueCount > 0 && (
@@ -93,7 +93,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
           trigger={(props) => (
             <button
               {...props}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-faint hover:bg-surface-hover hover:text-text"
+              className="flex size-7 shrink-0 items-center justify-center rounded-sm text-text-faint max-md:size-11 hover:bg-surface-hover hover:text-text"
               aria-label="Más acciones"
             >
               <MoreHorizontal size={15} strokeWidth={2} />
@@ -120,7 +120,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
 
         <button
           onClick={onToggleExpand}
-          className="shrink-0 text-text-faint hover:text-text"
+          className="grid size-7 shrink-0 place-items-center text-text-faint hover:text-text max-md:size-11"
           aria-label={expanded ? 'Contraer' : 'Expandir'}
         >
           {expanded ? <ChevronUp size={16} strokeWidth={2} /> : <ChevronDown size={16} strokeWidth={2} />}
@@ -138,7 +138,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
               {preview.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-xs text-text-muted">
                   <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', t.status === 'done' ? 'bg-accent' : 'bg-border')} />
-                  <span className={cn('truncate', t.status === 'done' && 'text-text-faint line-through')}>{t.title}</span>
+                  <span className={cn('min-w-0 truncate', t.status === 'done' && 'text-text-faint line-through')}>{t.title}</span>
                 </li>
               ))}
             </ul>
@@ -154,7 +154,7 @@ export function ProjectCard({ project, attribute, expanded, onToggleExpand }: Pr
             />
             <button
               onClick={handleAddTask}
-              className="flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs text-text-muted hover:text-text"
+              className="flex items-center gap-1 rounded-sm border border-border-strong px-2.5 py-1.5 max-md:min-h-11 text-xs text-text-muted hover:text-text"
             >
               <Plus size={12} strokeWidth={2} />
             </button>

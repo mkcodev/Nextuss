@@ -45,7 +45,7 @@ export function TaskQuickMenu({ task }: { task: Task }) {
             e.stopPropagation()
             props.onClick()
           }}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-faint hover:bg-surface-hover hover:text-text"
+          className="flex size-7 shrink-0 max-md:size-11 items-center justify-center rounded-md text-text-faint hover:bg-surface-hover hover:text-text"
           aria-label="Más acciones"
         >
           <MoreHorizontal size={14} strokeWidth={2} />

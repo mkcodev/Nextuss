@@ -21,7 +21,7 @@ export function TaskBulkBar({
 }) {
   return (
     <Card className="flex flex-wrap items-center gap-2 bg-bg-soft p-3" role="region" aria-label="Acciones en bloque">
-      <span className="text-sm font-semibold text-text">{selectedIds.size} seleccionada{selectedIds.size === 1 ? '' : 's'}</span>
+      <span className="text-ui font-semibold text-text">{selectedIds.size} seleccionada{selectedIds.size === 1 ? '' : 's'}</span>
       <div className="h-4 w-px bg-border-strong" />
 
       <Menu

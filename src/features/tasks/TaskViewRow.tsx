@@ -1,11 +1,11 @@
-import { Check } from 'lucide-react'
-import { Checkbox } from '../../design/primitives'
+import { Celebration, Checkbox } from '../../design/primitives'
 import { cn } from '../../lib/cn'
 import { formatShortDate } from '../../lib/dates'
 import { PRIORITY_NAMES } from '../../lib/priority'
 import { PriorityBars } from './PriorityBars'
+import { TaskCheck } from './TaskCheck'
 import { TaskQuickMenu } from './TaskQuickMenu'
-import { toggleTaskDoneWithFeedback } from './actions'
+import { useCelebratedToggle } from './useCelebratedToggle'
 import type { Task, TaskColumnKey } from '../../db/types'
 
 const HOURS = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
@@ -32,6 +32,7 @@ export function TaskViewRow({
   onToggleChecked: (shiftKey: boolean) => void
 }) {
   const done = task.status === 'done'
+  const { play, toggle } = useCelebratedToggle()
   return (
     <tr
       ref={(el) => {
@@ -53,20 +54,8 @@ export function TaskViewRow({
         />
       </td>
       <td className="px-3 py-1.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={done}
-            aria-label={`Completar "${task.title}"`}
-            onClick={() => void toggleTaskDoneWithFeedback(task.id!, task.title)}
-            className={cn(
-              'grid size-4 shrink-0 place-items-center rounded-full border-[1.5px]',
-              done ? 'border-accent bg-accent text-on-accent' : 'border-text-muted hover:border-text',
-            )}
-          >
-            {done && <Check size={10} strokeWidth={3} />}
-          </button>
+        <div className="relative flex min-w-0 items-center gap-2.5">
+          <TaskCheck done={done} title={task.title} onToggle={() => void toggle(task)} />
           <button
             type="button"
             onClick={onOpen}
@@ -74,6 +63,7 @@ export function TaskViewRow({
           >
             {task.title}
           </button>
+          <Celebration play={play} />
         </div>
       </td>
       {columns.map((col) => (
