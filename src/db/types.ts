@@ -46,6 +46,8 @@ export interface HabitLog {
   value: number // binary/negative: 0|1 — quantity/duration: cantidad registrada
   completed: boolean // ¿cuenta el día como logrado? (para negativos: día limpio)
   shieldUsed?: boolean // un escudo de racha absorbió este día fallado
+  /** XP que concedió completar este día (0 con gamification apagado). Sin valor = registro anterior: XP_PER_COMPLETION. */
+  xpAwarded?: number
   note?: string
   loggedAt: number // timestamp real de la escritura, para ordenar el feed de actividad
 }

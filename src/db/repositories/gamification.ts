@@ -3,8 +3,15 @@ import { levelForXp } from '../../lib/xp'
 import { SHIELDS_PER_MONTH } from '../../lib/streaks'
 import { monthKey } from '../../lib/dates'
 import type { Achievement } from '../types'
+import { isPluginEnabled } from '../../features/plugins/pluginsStore'
 
 const PROGRESS_ID = 1
+
+/** XP solo con la gamificación activa EN ESE MOMENTO: apagada, se guarda 0 y no se reparte con efecto
+ * retroactivo al encenderla. Deshacer resta lo que se guardó (`xpAwarded`), así que sigue cuadrando. */
+export function gamifiedXp(amount: number): number {
+  return isPluginEnabled('gamification') ? amount : 0
+}
 
 export async function getOrCreateProgress() {
   let progress = await db.progress.get(PROGRESS_ID)

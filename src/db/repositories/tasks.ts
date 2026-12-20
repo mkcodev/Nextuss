@@ -5,7 +5,7 @@ import { trashRows } from '../trash'
 import { compareByPriorityThenSortKey } from '../../lib/priority'
 import { xpForTaskCompletion } from '../../lib/xp'
 import { LEVEL_ACHIEVEMENT_THRESHOLDS, TASK_COUNT_ACHIEVEMENT_THRESHOLDS } from '../../lib/achievementThresholds'
-import { applyAttributeXpDelta, applyXpDelta, unlockAchievement } from './gamification'
+import { applyAttributeXpDelta, applyXpDelta, gamifiedXp, unlockAchievement } from './gamification'
 import { handleRecurringCompletion } from './recurrence'
 import { emit, type AppEvents } from '../../lib/events/bus'
 
@@ -337,7 +337,7 @@ export async function toggleTaskDone(id: number): Promise<ToggleTaskResult> {
 
       if (isRoot) {
         if (done) {
-          xpAwarded = xpForTaskCompletion(task.priority)
+          xpAwarded = gamifiedXp(xpForTaskCompletion(task.priority))
           xpDelta = xpAwarded
         } else {
           xpDelta = -task.xpAwarded

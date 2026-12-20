@@ -1,7 +1,6 @@
 import { setHabitLog } from '../../db/repositories/habits'
 import { useToastStore } from '../../lib/toastStore'
 import { ACHIEVEMENTS_BY_KEY } from '../../lib/achievements'
-import { XP_PER_COMPLETION } from '../../lib/xp'
 
 /** Thin wrapper around setHabitLog that surfaces level-ups and unlocked achievements as toasts. */
 export async function logHabitWithFeedback(
@@ -14,10 +13,12 @@ export async function logHabitWithFeedback(
   const push = useToastStore.getState().push
 
   if (result.newlyCompleted) {
-    const streak = result.streak > 1 ? ` · racha de ${result.streak} días` : ''
+    const streak = result.streak > 1 ? `racha de ${result.streak} días` : ''
+    // Sin XP (gamification apagado) no hay aviso de XP: queda solo la racha, si la hay.
+    const description = [result.xpDelta > 0 ? `+${result.xpDelta} XP` : '', streak].filter(Boolean).join(' · ')
     push({
       title: result.habitName,
-      description: `+${XP_PER_COMPLETION} XP${streak}`,
+      description: description || undefined,
       icon: 'flame',
       variant: 'success',
       action: { label: 'Deshacer', onClick: () => void setHabitLog(habitId, date, result.previousValue, note) },
