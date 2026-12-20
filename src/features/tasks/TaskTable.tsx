@@ -48,7 +48,7 @@ export function TaskTable({
   return (
     <div className="overflow-hidden rounded-md border border-border bg-surface">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-ui">
           <thead>
             <tr className="h-9 border-b border-border bg-bg-soft text-left text-ui text-text-muted">
               <th className="w-8 px-4 py-2">

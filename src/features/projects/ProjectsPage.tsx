@@ -114,14 +114,14 @@ export function ProjectsPage() {
 
       {showArchived && (
         <div className="space-y-2 border-t border-border pt-4">
-          <h2 className="text-sm font-semibold text-text-muted">Archivados</h2>
-          {archivedProjects.length === 0 && <p className="text-sm text-text-faint">No hay proyectos archivados.</p>}
+          <h2 className="text-ui font-semibold text-text-muted">Archivados</h2>
+          {archivedProjects.length === 0 && <p className="text-ui text-text-faint">No hay proyectos archivados.</p>}
           {archivedProjects.map((project) => (
             <div
               key={project.id}
-              className="flex items-center justify-between rounded-lg border border-border bg-bg-soft px-3.5 py-2.5"
+              className="flex items-center justify-between gap-3 rounded-md border border-border bg-bg-soft px-3.5 py-2.5"
             >
-              <span className="text-sm text-text-muted">{project.name}</span>
+              <span className="min-w-0 truncate text-ui text-text-muted">{project.name}</span>
               <Button variant="secondary" onClick={() => archiveProject(project.id!, false)} className="px-2.5 py-1 text-xs">
                 Reactivar
               </Button>

@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, Archive, Check, CheckCheck, Clock, FolderKanban, ListTodo, Pencil, Target } from 'lucide-react'
+import { ArrowLeft, Archive, CheckCheck, Clock, FolderKanban, ListTodo, Pencil, Target } from 'lucide-react'
 import { Card, EmptyState, Icon, RingProgress, SegmentedControl, Skeleton, Input } from '../../design/primitives'
-import { cn } from '../../lib/cn'
 import { StatTile } from '../stats/charts/StatTile'
 import { usePageTitle } from '../../app/pageTitleStore'
 import { formatMinutes } from '../stats/format'
@@ -11,11 +10,8 @@ import { buildEstimateAccuracy } from '../stats/aggregate'
 import { getProject, getProjectProgress, getTasksForProject } from '../../db/repositories/projects'
 import { createTask } from '../../db/repositories/tasks'
 import { listAttributes } from '../../db/repositories/gamification'
-import { PRIORITY_NAMES } from '../../lib/priority'
-import { PriorityBars } from '../tasks/PriorityBars'
-import { toggleTaskDoneWithFeedback } from '../tasks/actions'
 import { useTaskFormStore } from '../tasks/taskFormStore'
-import { TaskQuickMenu } from '../tasks/TaskQuickMenu'
+import { TaskRow } from '../tasks/TaskRow'
 import { useProjectFormStore } from './projectFormStore'
 
 type Filter = 'pendientes' | 'completadas' | 'todas'
@@ -95,7 +91,7 @@ export function ProjectDetailPage() {
                 </span>
               )}
             </h1>
-            {project.description && <p className="mt-1 max-w-xl text-sm text-text-muted">{project.description}</p>}
+            {project.description && <p className="mt-1 max-w-xl text-ui text-text-muted">{project.description}</p>}
             {attribute && (
               <span className="mt-1.5 inline-flex items-center gap-1 text-xs text-text-muted">
                 <span style={{ color: attribute.color }} aria-hidden="true">
@@ -108,7 +104,7 @@ export function ProjectDetailPage() {
         </div>
         <button
           onClick={() => openEditProject(project)}
-          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted hover:text-text"
+          className="flex items-center gap-1.5 rounded-sm border border-border-strong px-3 py-1.5 text-xs text-text-muted hover:text-text max-md:min-h-11"
         >
           <Pencil size={12} strokeWidth={2} /> Editar
         </button>
@@ -119,7 +115,7 @@ export function ProjectDetailPage() {
           <Target size={22} className="text-accent" />
         </RingProgress>
         <div>
-          <h2 className="text-sm font-semibold text-text">Progreso</h2>
+          <h2 className="text-ui font-semibold text-text">Progreso</h2>
           <p className="mt-0.5 text-lg font-semibold text-text">
             {progress?.done ?? 0} / {progress?.total ?? 0} tareas
           </p>
@@ -143,7 +139,7 @@ export function ProjectDetailPage() {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-text-muted">Tareas</h2>
+          <h2 className="text-ui font-semibold text-text-muted">Tareas</h2>
           <SegmentedControl
             options={[
               { value: 'pendientes', label: 'Pendientes' },
@@ -167,37 +163,7 @@ export function ProjectDetailPage() {
         ) : (
           <div className="space-y-1.5">
             {visibleTasks.map((t) => (
-              <div
-                key={t.id}
-                className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2"
-              >
-                <button
-                  onClick={() => toggleTaskDoneWithFeedback(t.id!, t.title)}
-                  aria-label={t.status === 'done' ? `Reabrir "${t.title}"` : `Completar "${t.title}"`}
-                  className={cn(
-                    'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
-                    t.status === 'done' ? 'border-accent bg-accent text-on-accent' : 'border-text-faint',
-                  )}
-                >
-                  {t.status === 'done' && <Check size={10} strokeWidth={3} />}
-                </button>
-                {t.priority && (
-<span className="flex shrink-0 items-center" title={PRIORITY_NAMES[t.priority]}>
-            <PriorityBars p={t.priority} />
-            <span className="sr-only">{PRIORITY_NAMES[t.priority]}</span>
-          </span>
-                )}
-                <button
-                  onClick={() => openEditTask(t)}
-                  className={cn(
-                    'min-w-0 flex-1 truncate text-left text-sm hover:underline',
-                    t.status === 'done' ? 'text-text-faint line-through' : 'text-text',
-                  )}
-                >
-                  {t.title}
-                </button>
-                <TaskQuickMenu task={t} />
-              </div>
+              <TaskRow key={t.id} task={t} onOpen={() => openEditTask(t)} />
             ))}
           </div>
         )}
