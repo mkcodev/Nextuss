@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../db/types'
-import { describeHabitSchedule, isHabitScheduledOn, nextRelativeDate, formatShortDate } from './dates'
+import { describeHabitSchedule, isHabitScheduledOn, nextRelativeDate, formatShortDate, formatDuration } from './dates'
 
 describe('nextRelativeDate', () => {
   const today = '2026-09-24'
@@ -104,5 +104,13 @@ describe('formatShortDate', () => {
   })
   it('añade el año si es de otro año', () => {
     expect(formatShortDate('2025-12-31', '2026-09-26')).toBe('31 dic 2025')
+  })
+})
+
+describe('formatDuration', () => {
+  it('usa espacio duro entre cifra y unidad', () => {
+    expect(formatDuration(45)).toBe('45\u00a0min')
+    expect(formatDuration(120)).toBe('2\u00a0h')
+    expect(formatDuration(90)).toBe('1\u00a0h 30\u00a0min')
   })
 })

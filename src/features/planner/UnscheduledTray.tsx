@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Plus, Repeat } from 'lucide-react'
+import { Plus, Repeat } from 'lucide-react'
 import { getUnscheduledTasks, createTask, getSubtasks, moveTaskBetween } from '../../db/repositories/tasks'
 import { listTags } from '../../db/repositories/tags'
 import { useTaskFormStore } from '../tasks/taskFormStore'
 import { toggleTaskDoneWithFeedback } from '../tasks/actions'
 import { cn } from '../../lib/cn'
+import { formatDuration } from '../../lib/dates'
 import { PRIORITY_NAMES } from '../../lib/priority'
 import { PriorityBars } from '../tasks/PriorityBars'
+import { TaskCheck } from '../tasks/TaskCheck'
 import { TaskQuickMenu } from '../tasks/TaskQuickMenu'
 import type { Tag, Task } from '../../db/types'
 import { TASK_DRAG_MIME } from './constants'
@@ -19,19 +21,16 @@ import { DEFAULT_ENTITY_COLOR } from '../../lib/colors'
 function SubtaskRow({ subtask, onOpen }: { subtask: Task; onOpen: (t: Task) => void }) {
   const done = subtask.status === 'done'
   return (
-    <div className="ml-4 flex items-center gap-2 rounded-lg border border-border bg-bg-soft px-2.5 py-1.5">
+    <div className="ml-4 flex items-center gap-2 rounded-md border border-border bg-bg-soft px-2.5 py-1.5 max-md:min-h-11">
+      <TaskCheck
+        done={done}
+        title={subtask.title}
+        onToggle={() => void toggleTaskDoneWithFeedback(subtask.id!, subtask.title)}
+      />
       <button
-        onClick={() => toggleTaskDoneWithFeedback(subtask.id!, subtask.title)}
-        className={cn(
-          'flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border',
-          done ? 'border-accent bg-accent text-on-accent' : 'border-text-faint',
-        )}
-      >
-        {done && <Check size={9} strokeWidth={3} />}
-      </button>
-      <button
+        type="button"
         onClick={() => onOpen(subtask)}
-        className={cn('min-w-0 flex-1 truncate text-left text-xs text-text', done && 'text-text-faint line-through')}
+        className={cn('min-w-0 flex-1 truncate py-0.5 text-left text-ui', done ? 'text-text-muted line-through' : 'text-text')}
       >
         {subtask.title}
       </button>
@@ -58,10 +57,9 @@ function TaskRow({
     <div className="space-y-1.5">
       <div
         {...dnd.rowProps(task.id!)}
-        onClick={() => onOpen(task)}
-        title="Arrastra al timeline para programarla, o sobre otra tarea para reordenar"
+        title="Arrastra al timeline para programarla, o sobre otra tarea para reordenar. También puedes abrirla y ponerle hora."
         className={cn(
-          'relative flex cursor-grab items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 transition-colors hover:border-border-strong active:cursor-grabbing',
+          'relative flex min-h-row cursor-grab items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong active:cursor-grabbing max-md:min-h-11',
           dnd.dragging(task.id!) && 'opacity-40',
         )}
       >
@@ -72,8 +70,16 @@ function TaskRow({
             <span className="sr-only">{PRIORITY_NAMES[task.priority]}</span>
           </span>
         )}
-        <span className="min-w-0 flex-1 truncate text-sm text-text">{task.title}</span>
-        {task.recurrenceId && <Repeat size={11} strokeWidth={2} className="shrink-0 text-text-faint" />}
+        {/* Botón estirado: la fila entera abre la ficha con ratón o teclado. Es la única parada de Tab de la fila;
+            Alt+flechas llega a `rowProps.onKeyDown` porque el evento sube desde este botón. */}
+        <button
+          type="button"
+          onClick={() => onOpen(task)}
+          className="min-w-0 flex-1 truncate text-left text-ui text-text after:absolute after:inset-0 after:rounded-md after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+        >
+          {task.title}
+        </button>
+        {task.recurrenceId && <Repeat size={11} strokeWidth={2} aria-hidden="true" className="shrink-0 text-text-faint" />}
         {tags.map((tag) => (
           <span
             key={tag.id}
@@ -83,12 +89,14 @@ function TaskRow({
           </span>
         ))}
         {subtasks.length > 0 && (
-          <span className="shrink-0 text-xs tabular-nums text-text-faint">
+          <span className="shrink-0 text-xs tabular-nums text-text-muted">
             {done}/{subtasks.length}
           </span>
         )}
-        <span className="shrink-0 text-xs tabular-nums text-text-faint">{task.estimateMin ?? 30} min</span>
-        <TaskQuickMenu task={task} />
+        <span className="shrink-0 text-xs tabular-nums text-text-muted">{formatDuration(task.estimateMin ?? 30)}</span>
+        <span className="relative z-10 flex">
+          <TaskQuickMenu task={task} />
+        </span>
         <DropIndicator position={dnd.dropPosition(task.id!)} />
       </div>
       {subtasks.map((s) => (
@@ -136,14 +144,16 @@ export function UnscheduledTray({ date }: { date: string }) {
         />
         <button
           onClick={handleQuickAdd}
-          className="flex items-center justify-center rounded-lg border border-border px-2 text-text-muted hover:bg-surface-hover hover:text-text"
+          type="button"
+          aria-label="Añadir tarea"
+          className="flex items-center justify-center rounded-md border border-border px-2 text-text-muted hover:bg-surface-hover hover:text-text max-md:min-w-11"
         >
-          <Plus size={15} strokeWidth={2} />
+          <Plus size={15} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
       {tasks?.length === 0 && (
-        <p className="text-xs text-text-faint">Sin tareas pendientes de planificar.</p>
+        <p className="text-ui text-text-muted">Sin tareas pendientes de planificar.</p>
       )}
 
       <div className="space-y-2">

@@ -6,7 +6,7 @@ import { Button, Celebration } from '../../design/primitives'
 import { getTasksForDate, moveTasksToDateBulk } from '../../db/repositories/tasks'
 import { getProject } from '../../db/repositories/projects'
 import { getGoalForTask } from '../../db/repositories/goals'
-import { nextRelativeDate, timeToMinutes } from '../../lib/dates'
+import { formatDuration, nextRelativeDate, timeToMinutes } from '../../lib/dates'
 import { PRIORITY_NAMES } from '../../lib/priority'
 import { PriorityBars } from '../tasks/PriorityBars'
 import { cn } from '../../lib/cn'
@@ -23,13 +23,6 @@ import { pickNowTask } from './pickNowTask'
 type NowPick = NonNullable<ReturnType<typeof pickNowTask>>
 
 const ENERGY_NAMES: Record<EnergyLevel, string> = { low: 'Baja', medium: 'Media', high: 'Alta' }
-
-function formatDuration(min: number): string {
-  if (min < 60) return `${min} min`
-  const h = Math.floor(min / 60)
-  const m = min % 60
-  return m === 0 ? `${h} h` : `${h} h ${m} min`
-}
 
 /** Bloque "Ahora" de Hoy (DESIGN.md, componente firma): la tarea que toca, cuánto dura y cuánto
  *  llevas, medido como en un plano; debajo, sus propiedades en casillas y las tres acciones.
