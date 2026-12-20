@@ -16,6 +16,7 @@ import {
 import { createTask, toggleTaskDone } from './repositories/tasks'
 import { createAttribute, getOrCreateProgress } from './repositories/gamification'
 import { XP_PER_GOAL_MONTH, XP_PER_GOAL_WEEK } from '../lib/xp'
+import { usePluginsStore } from '../features/plugins/pluginsStore'
 
 beforeEach(async () => {
   await db.transaction('rw', db.tables, async () => {
@@ -59,6 +60,49 @@ describe('toggleGoalDone', () => {
     expect(undo).toMatchObject({ done: false, xpDelta: -XP_PER_GOAL_WEEK })
     expect((await db.goals.get(w))!.completedAt).toBeUndefined()
     expect((await getOrCreateProgress()).totalXp).toBe(XP_PER_GOAL_MONTH)
+  })
+})
+
+describe('toggleGoalDone — XP con gamification apagado (#193)', () => {
+  beforeEach(() => usePluginsStore.getState().setStored(undefined))
+
+  it('apagado: no concede XP ni al progreso ni al atributo, y guarda xpAwarded 0', async () => {
+    usePluginsStore.getState().setStored({ gamification: false })
+    const attributeId = (await createAttribute({ name: 'Trabajo', icon: 'briefcase', color: '#000' })) as number
+    const id = await createGoal({ period: 'week', periodKey: '2026-W39', title: 'S', attributeId })
+    const r = await toggleGoalDone(id)
+    expect(r).toMatchObject({ done: true, xpDelta: 0, leveledUp: false })
+    expect((await db.goals.get(id))!.xpAwarded).toBe(0)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+    expect((await db.attributes.get(attributeId))!.xp).toBe(0)
+  })
+
+  it('sin efecto retroactivo: completado apagado, encender y desmarcar no resta nada', async () => {
+    usePluginsStore.getState().setStored({ gamification: false })
+    const id = await createGoal({ period: 'week', periodKey: '2026-W39', title: 'S' })
+    await toggleGoalDone(id)
+    usePluginsStore.getState().setStored(undefined)
+    const undo = await toggleGoalDone(id)
+    expect(undo.xpDelta).toBe(0)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+  })
+
+  it('encendido: guarda xpAwarded y desmarcar resta lo concedido aunque se apague después', async () => {
+    const id = await createGoal({ period: 'month', periodKey: '2026-09', title: 'M' })
+    await toggleGoalDone(id)
+    expect((await db.goals.get(id))!.xpAwarded).toBe(XP_PER_GOAL_MONTH)
+    usePluginsStore.getState().setStored({ gamification: false })
+    const undo = await toggleGoalDone(id)
+    expect(undo.xpDelta).toBe(-XP_PER_GOAL_MONTH)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+  })
+
+  it('objetivo anterior al campo (sin xpAwarded) devuelve el XP de su periodo', async () => {
+    const id = await createGoal({ period: 'week', periodKey: '2026-W39', title: 'S' })
+    await toggleGoalDone(id)
+    await db.goals.update(id, { xpAwarded: undefined })
+    const undo = await toggleGoalDone(id)
+    expect(undo.xpDelta).toBe(-XP_PER_GOAL_WEEK)
   })
 })
 

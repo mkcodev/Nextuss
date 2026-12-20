@@ -3,7 +3,7 @@ import type { Goal, GoalPeriod } from '../types'
 import { XP_PER_GOAL_MONTH, XP_PER_GOAL_WEEK } from '../../lib/xp'
 import { shiftPeriodKey } from '../../lib/periods'
 import { NORTH_STAR_STREAK_ACHIEVEMENT_THRESHOLD } from '../../lib/achievementThresholds'
-import { applyAttributeXpDelta, applyXpDelta, unlockAchievement } from './gamification'
+import { applyAttributeXpDelta, applyXpDelta, gamifiedXp, unlockAchievement } from './gamification'
 import { trashRows } from '../trash'
 import { computeNorthStarStreak } from '../../features/planner/goalProgress'
 
@@ -90,10 +90,12 @@ export async function toggleGoalDone(id: number): Promise<ToggleGoalResult> {
     if (!goal) throw new Error(`Goal ${id} not found`)
 
     const done = !goal.done
-    const delta = done ? 1 : -1
-    const xpDelta = delta * xpForGoal(goal.period)
+    // XP reversible: se guarda lo concedido en el propio objetivo; desmarcar devuelve exactamente eso
+    // (los objetivos anteriores a este campo valen lo de su periodo). Con gamification apagado se concede 0.
+    const xpAwarded = done ? gamifiedXp(xpForGoal(goal.period)) : 0
+    const xpDelta = done ? xpAwarded : 0 - (goal.xpAwarded ?? xpForGoal(goal.period)) // 0 - x: evita -0
 
-    await db.goals.update(id, { done, completedAt: done ? Date.now() : undefined })
+    await db.goals.update(id, { done, completedAt: done ? Date.now() : undefined, xpAwarded })
     const xpResult = await applyXpDelta(xpDelta)
     await applyAttributeXpDelta(goal.attributeId, xpDelta)
 

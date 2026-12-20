@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
-import { Button, Dialog, FormRow, FormRows, NotesField, Select, TitleField, ToggleGroup } from '../../design/primitives'
+import { Button, Dialog, IconButton, FormRow, FormRows, NotesField, Select, TitleField, ToggleGroup } from '../../design/primitives'
 import { monthKey, weekKey } from '../../lib/dates'
 import { createGoal, listGoalsForPeriod, trashGoal, updateGoal } from '../../db/repositories/goals'
 import { listAttributes } from '../../db/repositories/gamification'
@@ -136,25 +136,23 @@ export function GoalForm() {
                 <span className="text-sm text-text">{formatPeriodLabel(period, periodKey)}</span>
               ) : (
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
+                  <IconButton
+                    label={`${unit === 'semana' ? 'Semana' : 'Mes'} anterior`}
                     onClick={() => setPeriodKey((k) => shiftPeriodKey(period, k, -1))}
-                    aria-label={`${unit === 'semana' ? 'Semana' : 'Mes'} anterior`}
-                    className="rounded-sm p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
+                    className="size-11 p-0 md:size-8"
                   >
-                    <ChevronLeft size={16} strokeWidth={2} />
-                  </button>
+                    <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <span aria-live="polite" className="min-w-0 flex-1 text-center sm:min-w-[12.5rem] sm:flex-none text-sm font-medium tabular-nums text-text">
                     {formatPeriodLabel(period, periodKey)}
                   </span>
-                  <button
-                    type="button"
+                  <IconButton
+                    label={`${unit === 'semana' ? 'Semana' : 'Mes'} siguiente`}
                     onClick={() => setPeriodKey((k) => shiftPeriodKey(period, k, 1))}
-                    aria-label={`${unit === 'semana' ? 'Semana' : 'Mes'} siguiente`}
-                    className="rounded-sm p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
+                    className="size-11 p-0 md:size-8"
                   >
-                    <ChevronRight size={16} strokeWidth={2} />
-                  </button>
+                    <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                 </div>
               )}
             </FormRow>
@@ -187,7 +185,7 @@ export function GoalForm() {
 
         <div className="sticky -bottom-6 -mx-6 -mb-6 mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-6 py-3">
           {isEdit ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger">
+            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger max-md:h-11">
               <Trash2 size={14} strokeWidth={1.75} /> Eliminar
             </Button>
           ) : (

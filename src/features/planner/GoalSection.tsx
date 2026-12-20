@@ -22,9 +22,9 @@ export function GoalSection({ title, emptyLabel, goals, onCreate, twoColOnWide =
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-text-muted">{title}</h2>
-        <button onClick={onCreate} className="flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-          <Plus size={13} /> Nuevo
+        <h2 className="text-ui font-semibold text-text-muted">{title}</h2>
+        <button type="button" onClick={onCreate} className="flex items-center gap-1 text-xs font-medium text-accent-text hover:underline max-md:min-h-11 max-md:px-2">
+          <Plus size={13} aria-hidden="true" /> Nuevo
         </button>
       </div>
       {goals === undefined ? (

@@ -399,6 +399,8 @@ export interface Goal {
   parentGoalId?: number // objetivo de semana -> objetivo de mes
   attributeId?: number
   completedAt?: number
+  /** XP que concedió completarlo (0 con gamification apagado). Sin valor = objetivo anterior: el XP de su periodo. */
+  xpAwarded?: number
   createdAt: number
   carriedFromGoalId?: number // procedencia al arrastrar desde la revisión semanal
   deletedAt: number // 0 = vivo. Nunca undefined: IndexedDB no indexa undefined.
