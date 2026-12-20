@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
-import { listItemMotion } from '../../design/primitives'
+import { Button, listItemMotion } from '../../design/primitives'
 import { differenceInCalendarDays } from 'date-fns'
 import { ArrowRight, Target } from 'lucide-react'
 import { carryOverToToday, getOverdueTasks, moveTasksToDateBulk, parkTasksBulk, ZOMBIE_THRESHOLD } from '../../db/repositories/tasks'
@@ -52,24 +52,16 @@ export function OverdueTasks({ date }: { date: string }) {
   return (
     <section aria-labelledby={titleId}>
       <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 id={titleId} className="text-sm font-semibold text-text">
+        <h2 id={titleId} className="text-ui font-semibold text-text">
           Atrasadas <span className="font-normal tabular-nums text-text-muted">{tasks.length}</span>
         </h2>
         <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => void moveTasksToDateBulk(ids, tomorrow)}
-            className="rounded-sm px-2 py-1 text-ui font-medium text-text-muted hover:bg-surface-hover hover:text-text"
-          >
+          <Button variant="ghost" size="sm" onClick={() => void moveTasksToDateBulk(ids, tomorrow)} className="max-md:min-h-11">
             Mover todas a mañana
-          </button>
-          <button
-            type="button"
-            onClick={() => void parkTasksBulk(ids)}
-            className="rounded-sm px-2 py-1 text-ui font-medium text-text-muted hover:bg-surface-hover hover:text-text"
-          >
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => void parkTasksBulk(ids)} className="max-md:min-h-11">
             Aparcar todas
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -78,11 +70,11 @@ export function OverdueTasks({ date }: { date: string }) {
         {visible.map((t) => {
           const isZombie = t.postponedCount >= ZOMBIE_THRESHOLD
           return (
-            <m.li key={t.id} {...listItemMotion(reduceMotion)} className="flex h-10 items-center gap-2 px-3">
+            <m.li key={t.id} {...listItemMotion(reduceMotion)} className="flex min-h-row items-center gap-2 px-3 max-md:min-h-11">
               <button
                 type="button"
                 onClick={() => openEdit(t)}
-                className="min-w-0 flex-1 truncate text-left text-sm text-text hover:underline hover:decoration-border-strong hover:underline-offset-4"
+                className="min-w-0 flex-1 truncate py-1.5 text-left text-ui text-text hover:underline hover:decoration-border-strong hover:underline-offset-4"
               >
                 {t.title}
               </button>
@@ -96,9 +88,9 @@ export function OverdueTasks({ date }: { date: string }) {
                   type="button"
                   onClick={() => openEdit(t)}
                   aria-label={`Vincular "${t.title}" a un objetivo`}
-                  className="hidden shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium text-text-muted hover:bg-surface-hover hover:text-text sm:flex"
+                  className="hidden shrink-0 items-center gap-1 rounded-sm px-1.5 py-1 text-xs font-medium text-text-muted hover:bg-surface-hover hover:text-text sm:flex"
                 >
-                  <Target size={12} strokeWidth={2} /> Vincular a un objetivo
+                  <Target size={12} strokeWidth={2} aria-hidden="true" /> Vincular a un objetivo
                 </button>
               )}
               <span className="shrink-0 text-xs tabular-nums text-warning">{daysLate(t.scheduledDate, date)}</span>
@@ -106,9 +98,9 @@ export function OverdueTasks({ date }: { date: string }) {
                 type="button"
                 onClick={() => void carryOverToToday(t.id!, date)}
                 aria-label={`Mover "${t.title}" a hoy`}
-                className="flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium text-accent hover:bg-accent-soft"
+                className="flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-1 text-xs font-medium text-accent-text hover:bg-accent-soft max-md:min-h-11"
               >
-                A hoy <ArrowRight size={12} strokeWidth={2} />
+                A hoy <ArrowRight size={12} strokeWidth={2} aria-hidden="true" />
               </button>
               <TaskQuickMenu task={t} />
             </m.li>
@@ -122,7 +114,7 @@ export function OverdueTasks({ date }: { date: string }) {
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="mt-1.5 rounded-sm px-1 text-ui font-medium text-text-muted hover:text-text"
+          className="mt-1.5 rounded-sm px-1 py-1 text-ui font-medium text-text-muted hover:text-text max-md:min-h-11"
         >
           {expanded ? 'Ver menos' : `Ver las ${tasks.length - VISIBLE} restantes`}
         </button>

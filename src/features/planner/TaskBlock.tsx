@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { Check, Play, Repeat } from 'lucide-react'
+import { Play, Repeat } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { minutesToTime, timeToMinutes } from '../../lib/dates'
 import { PRIORITY_NAMES } from '../../lib/priority'
 import { PriorityBars } from '../tasks/PriorityBars'
+import { TaskCheck } from '../tasks/TaskCheck'
 import { useCelebratedToggle } from '../tasks/useCelebratedToggle'
 import { Celebration } from '../../design/primitives'
 import { useTaskFormStore } from '../tasks/taskFormStore'
@@ -164,6 +165,11 @@ export function TaskBlock({
   const laneWidth = `calc(${100 / laneCount}% - 4px)`
   const dayTranslate = columnWidth && dragDayDelta !== 0 ? dragDayDelta * columnWidth : 0
 
+  const color = task.color ?? DEFAULT_ENTITY_COLOR
+  const timeLabel = `${minutesToTime(effectiveStart)}–${minutesToTime(effectiveStart + effectiveDuration)}`
+  // Bloques de 15 min (20 px): padding mínimo para que quepa el check de 18 px.
+  const short = height < 30
+
   return (
     <div
       onPointerDown={onBlockPointerDown}
@@ -173,9 +179,9 @@ export function TaskBlock({
       onLostPointerCapture={onBlockPointerCancel}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        'group absolute flex cursor-grab flex-col overflow-hidden rounded-lg border px-2 py-1 transition-shadow active:cursor-grabbing active:shadow-card',
+        'group absolute flex cursor-grab flex-col overflow-hidden rounded-md border border-border bg-surface px-2 active:cursor-grabbing',
+        short ? 'py-px' : 'py-1',
         dragging ? 'z-30' : 'z-[1]',
-        done && 'opacity-50',
       )}
       style={{
         top,
@@ -184,43 +190,45 @@ export function TaskBlock({
         height: Math.max(20, height),
         transform: dayTranslate ? `translateX(${dayTranslate}px)` : undefined,
         touchAction: 'none',
-        backgroundColor: `${task.color ?? DEFAULT_ENTITY_COLOR}1f`,
-        borderColor: `${task.color ?? DEFAULT_ENTITY_COLOR}55`,
+        // Filete izquierdo con el color de la tarea: el color de usuario es una muestra, no una superficie.
+        boxShadow: `inset 2px 0 0 ${color}`,
       }}
     >
+      {/* Botón estirado: da al bloque foco y teclado. El puntero lo gestiona el arrastre del contenedor
+          (un clic de ratón o toque abre la ficha en onBlockPointerUp), así que aquí solo cuenta el teclado. */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.detail === 0) openEdit(task)
+        }}
+        aria-label={`${task.title}, ${timeLabel}`}
+        className="absolute inset-0 cursor-[inherit] rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      />
       <div className="flex min-w-0 items-center gap-1.5">
-        <button
+        <span
+          className="relative z-10 flex"
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation()
-            void toggle(task)
-          }}
-          aria-label={done ? `Marcar como pendiente: ${task.title}` : `Marcar como hecha: ${task.title}`}
-          className={cn(
-            'flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border',
-            done ? 'border-accent bg-accent text-on-accent' : 'border-text-faint',
-          )}
+          onClick={(e) => e.stopPropagation()}
         >
-          {done && <Check size={9} strokeWidth={3} />}
-        </button>
-        <p className={cn('truncate text-xs font-medium text-text', done && 'line-through')}>
+          <TaskCheck done={done} title={task.title} onToggle={() => void toggle(task)} />
+        </span>
+        <p className={cn('truncate text-xs font-medium', done ? 'text-text-muted line-through' : 'text-text')}>
           {task.title}
         </p>
-        {task.recurrenceId && <Repeat size={10} strokeWidth={2} className="ml-auto shrink-0 text-text-faint" />}
+        {task.recurrenceId && <Repeat size={10} strokeWidth={2} aria-hidden="true" className="ml-auto shrink-0 text-text-faint" />}
         {task.priority && (
           <span className={cn('flex shrink-0', !task.recurrenceId && 'ml-auto')} title={PRIORITY_NAMES[task.priority]}>
             <PriorityBars p={task.priority} />
+            <span className="sr-only">{PRIORITY_NAMES[task.priority]}</span>
           </span>
         )}
       </div>
-      {height > 34 && (
-        <p className="text-xs text-text-faint">
-          {minutesToTime(effectiveStart)}–{minutesToTime(effectiveStart + effectiveDuration)}
-        </p>
-      )}
+      {height > 34 && <p className="font-mono text-xs text-text-muted">{timeLabel}</p>}
 
       {!done && (
         <button
+          type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()
@@ -228,9 +236,13 @@ export function TaskBlock({
           }}
           title="Empezar foco"
           aria-label={`Empezar foco: ${task.title}`}
-          className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-bg/80 text-text-faint transition-opacity hover:text-accent [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+          className={cn(
+            'absolute right-1 top-1 z-10 flex size-4 items-center justify-center rounded-full bg-surface text-text-faint transition-opacity hover:text-accent-text',
+            'after:absolute after:-inset-3 after:content-[""] md:after:-inset-1.5',
+            '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100',
+          )}
         >
-          <Play size={9} strokeWidth={2} fill="currentColor" />
+          <Play size={9} strokeWidth={2} fill="currentColor" aria-hidden="true" />
         </button>
       )}
 

@@ -29,11 +29,11 @@ export function NorthStarCallout({ period, periodKey }: { period: GoalPeriod; pe
   if (goal === null) {
     return (
       <section aria-label={`Objetivo principal ${label}`}>
-        <h2 className="mb-1.5 text-sm font-semibold text-text">Objetivo principal {label}</h2>
-        <Card className="flex items-center gap-3 border-dashed p-3.5 text-sm text-text-muted">
+        <h2 className="mb-1.5 text-ui font-semibold text-text">Objetivo principal {label}</h2>
+        <Card className="flex items-center gap-3 border-dashed p-3.5 text-ui text-text-muted">
           <Compass size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
           <p className="min-w-0 flex-1">Aún no has elegido ninguno.</p>
-          <Link to="/planificacion?tab=objetivos" className="shrink-0 font-medium text-accent hover:underline hover:underline-offset-4">
+          <Link to="/planificacion?tab=objetivos" className="flex shrink-0 items-center font-medium text-accent-text hover:underline hover:underline-offset-4 max-md:min-h-11">
             Elegir
           </Link>
         </Card>
@@ -51,7 +51,7 @@ export function NorthStarCallout({ period, periodKey }: { period: GoalPeriod; pe
 
   return (
     <section aria-label={`Objetivo principal ${label}`}>
-      <h2 className="mb-1.5 text-sm font-semibold text-text">Objetivo principal {label}</h2>
+      <h2 className="mb-1.5 text-ui font-semibold text-text">Objetivo principal {label}</h2>
       <Card className="flex items-center gap-3 p-3.5">
         <RingProgress
           value={goal.done ? 1 : progress.ratio}
@@ -60,17 +60,17 @@ export function NorthStarCallout({ period, periodKey }: { period: GoalPeriod; pe
           strokeWidth={4}
           className="shrink-0"
         >
-          <Compass size={16} className="text-accent" />
+          <Compass size={16} className="text-accent" aria-hidden="true" />
         </RingProgress>
         <div className="min-w-0 flex-1">
-          <button onClick={() => openEdit(goal)} className="block max-w-full truncate text-left text-sm font-semibold text-text hover:underline hover:underline-offset-4">
+          <button type="button" onClick={() => openEdit(goal)} className="block max-w-full truncate py-1 text-left text-ui font-semibold text-text hover:underline hover:underline-offset-4 max-md:py-3">
             {goal.title}
           </button>
           {goal.notes && <p className="mt-0.5 truncate text-xs text-text-muted">{goal.notes}</p>}
         </div>
         {streak > 0 && (
           <span className="flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-text-muted" title={`${streak} semanas seguidas cumpliéndolo`}>
-            <Flame size={14} strokeWidth={1.75} />
+            <Flame size={14} strokeWidth={1.75} aria-hidden="true" />
             {streak}
           </span>
         )}

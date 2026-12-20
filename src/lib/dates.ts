@@ -121,6 +121,15 @@ export function minutesToTime(totalMinutes: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
+/** Duración legible: «45 min», «2 h», «1 h 30 min». Espacio duro entre cifra y unidad para que no se parta. */
+export function formatDuration(min: number): string {
+  const nbsp = '\u00a0'
+  if (min < 60) return `${min}${nbsp}min`
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  return m === 0 ? `${h}${nbsp}h` : `${h}${nbsp}h ${m}${nbsp}min`
+}
+
 export const WEEKDAY_LABELS_ES = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
 export const WEEKDAY_LABELS_ES_FULL = [
   'Domingo',

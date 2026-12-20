@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, ChevronRight, Folder, Plus, Sparkles, Timer, Trash2 } from 'lucide-react'
+import { CalendarDays, Check, ChevronRight, Folder, Plus, RotateCcw, Sparkles, Timer, Trash2 } from 'lucide-react'
 import {
   Button,
   ColorPicker,
@@ -19,6 +19,8 @@ import {
 } from '../../design/primitives'
 import { cn } from '../../lib/cn'
 import type { EnergyLevel } from '../../db/types'
+import { db } from '../../db/schema'
+import { toggleTaskDoneWithFeedback } from './actions'
 import { createTask, trashTask, updateTask } from '../../db/repositories/tasks'
 import {
   createRecurrenceRule,
@@ -304,6 +306,10 @@ export function TaskForm() {
     await stopRecurrence(task.recurrenceId)
     handleClose()
   }
+
+  // Estado vivo: la tarea del store no se actualiza al completarla desde aquí.
+  const liveStatus = useLiveQuery(() => (task?.id ? db.tasks.get(task.id) : undefined), [task?.id])?.status ?? task?.status
+  const taskDone = liveStatus === 'done'
 
   const handleDelete = async () => {
     if (!task?.id) return
@@ -711,9 +717,28 @@ export function TaskForm() {
 
         <div className="sticky -bottom-6 -mx-6 -mb-6 mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-6 py-3">
           {isEdit ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger">
-              <Trash2 size={14} strokeWidth={1.75} /> Eliminar
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger">
+                <Trash2 size={14} strokeWidth={1.75} /> Eliminar
+              </Button>
+              {/* Completar sin arrastrar ni apuntar al círculo de 18 px: sirve también en bloques cortos de la línea de tiempo. */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void toggleTaskDoneWithFeedback(task!.id!, task!.title)}
+              >
+                {taskDone ? (
+                  <>
+                    <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" /> Reabrir
+                  </>
+                ) : (
+                  <>
+                    <Check size={14} strokeWidth={2} aria-hidden="true" /> Marcar como hecha
+                  </>
+                )}
+              </Button>
+            </div>
           ) : (
             <label className="flex items-center gap-2 text-ui text-text-muted">
               <Switch checked={createMore} onChange={setCreateMore} label="Crear otra después de esta" />

@@ -59,7 +59,7 @@ export function Timeline({ date }: { date: string }) {
     <div>
       {canCollapse && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="text-xs tabular-nums text-text-muted">
+          <span className="font-mono text-xs text-text-muted">
             {pad(win.startHour)}–{pad(win.endHour)}
             {compacted && hiddenCount > 0 && ` · ${hiddenCount} fuera de la franja`}
           </span>
@@ -88,14 +88,14 @@ export function Timeline({ date }: { date: string }) {
           {hours.map((h, i) => (
             <span
               key={h}
-              className="absolute right-2 -top-2 text-xs tabular-nums text-text-faint"
+              className="absolute right-2 -top-2 font-mono text-xs text-text-faint"
               style={{ top: i * HOUR_HEIGHT }}
             >
               {pad(h)}
             </span>
           ))}
         </div>
-        <div className={cn('flex-1 rounded-lg border border-border', compacted && 'overflow-hidden')}>
+        <div className={cn('flex-1 rounded-md border border-border', compacted && 'overflow-hidden')}>
           <DayColumn
             date={date}
             dayStartHour={win.startHour}
