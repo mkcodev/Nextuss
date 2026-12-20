@@ -37,7 +37,7 @@ export function LogTimeDialog() {
   return (
     <Dialog open={open} onClose={handleClose} title="Registrar tiempo">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-xs text-text-faint">
+        <p className="text-ui text-text-muted">
           Añade tiempo ya trabajado en <span className="text-text-muted">"{task?.title}"</span> sin
           iniciar el temporizador. Cuenta igual que una sesión de foco real en las estadísticas.
         </p>

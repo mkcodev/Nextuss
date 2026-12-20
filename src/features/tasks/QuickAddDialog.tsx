@@ -142,7 +142,7 @@ export function QuickAddDialog() {
             }
           }}
           placeholder="Ej. Preparar demo mañana 10:00 !2 45m #trabajo @lanzamiento"
-          className="!py-2.5 !text-sm"
+          className="!py-2.5 !text-ui"
         />
 
         <div className="flex flex-wrap gap-1.5">

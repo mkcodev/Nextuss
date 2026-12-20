@@ -62,7 +62,7 @@ function Chip({ empty, children, ...props }: { empty: boolean; children: ReactNo
       type="button"
       {...props}
       className={cn(
-        'inline-flex h-7 max-w-[14rem] items-center gap-1.5 rounded-sm border border-border px-2.5 text-ui font-medium transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover',
+        'inline-flex h-7 max-md:h-11 max-w-[14rem] items-center gap-1.5 rounded-sm border border-border px-2.5 text-ui font-medium transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover',
         empty ? 'text-text-muted' : 'text-text',
       )}
     >
@@ -422,23 +422,23 @@ export function TaskForm() {
                     </Button>
                   ))}
                 </div>
-                <label className="flex items-center justify-between gap-2 text-sm text-text-muted">
+                <label className="flex items-center justify-between gap-2 text-ui text-text-muted">
                   Día
                   <input
                     type="date"
                     value={schedDate}
                     onChange={(e) => setSchedDate(e.target.value)}
-                    className="h-7 rounded-sm border border-border bg-surface px-2 text-sm text-text focus:border-accent"
+                    className="h-7 rounded-sm border border-border bg-surface px-2 text-ui text-text max-md:h-11 focus:border-accent"
                   />
                 </label>
-                <label className="flex items-center justify-between gap-2 text-sm text-text-muted">
+                <label className="flex items-center justify-between gap-2 text-ui text-text-muted">
                   Hora
                   <input
                     type="time"
                     value={schedStart}
                     disabled={!schedDate}
                     onChange={(e) => setSchedStart(e.target.value)}
-                    className="h-7 rounded-sm border border-border bg-surface px-2 text-sm text-text focus:border-accent disabled:opacity-50"
+                    className="h-7 rounded-sm border border-border bg-surface px-2 text-ui text-text max-md:h-11 focus:border-accent disabled:opacity-50"
                   />
                 </label>
                 {(schedDate || schedStart) && (
@@ -449,7 +449,7 @@ export function TaskForm() {
                       setSchedStart('')
                       closeDate()
                     }}
-                    className="text-sm font-medium text-text-muted hover:text-danger"
+                    className="text-ui font-medium text-text-muted hover:text-danger"
                   >
                     Quitar fecha
                   </button>
@@ -527,7 +527,7 @@ export function TaskForm() {
                 }
               }}
               placeholder="Nombre del proyecto…"
-              className="h-7 flex-1 rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-muted focus:border-accent"
+              className="h-7 flex-1 rounded-sm max-md:h-11 border border-border bg-surface px-2.5 text-ui text-text placeholder:text-text-muted focus:border-accent"
             />
             <Button type="button" size="sm" onClick={() => void addProject()}>
               Crear proyecto
@@ -544,7 +544,7 @@ export function TaskForm() {
           aria-expanded={moreOpen}
           aria-controls={ids.more}
           onClick={() => setMoreOpen((v) => !v)}
-          className="mt-4 flex w-full items-center gap-1.5 border-t border-border pt-3 text-left text-sm font-medium text-text-muted hover:text-text"
+          className="mt-4 flex w-full items-center gap-1.5 max-md:min-h-11 border-t border-border pt-3 text-left text-ui font-medium text-text-muted hover:text-text"
         >
           <ChevronRight size={15} strokeWidth={2} className={cn('shrink-0 transition-transform', moreOpen && 'rotate-90')} aria-hidden="true" />
           Más opciones
@@ -569,7 +569,7 @@ export function TaskForm() {
                     aria-pressed={tagIds.includes(t.id!)}
                     onClick={() => toggleTag(t.id!)}
                     className={cn(
-                      'h-6 max-w-[10rem] truncate rounded-full border px-2.5 text-xs font-medium transition-colors',
+                      'relative h-6 max-w-[10rem] truncate after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[""] md:after:hidden rounded-full border px-2.5 text-xs font-medium transition-colors',
                       tagIds.includes(t.id!) ? 'border-accent bg-accent-soft text-accent' : 'border-border text-text-muted hover:bg-surface-hover hover:text-text',
                     )}
                   >
@@ -588,7 +588,7 @@ export function TaskForm() {
                   aria-label="Nueva etiqueta (Enter para añadir)"
                   autoComplete="off"
                   placeholder="Nueva etiqueta…"
-                  className="h-6 w-32 rounded-full border border-dashed border-border-strong bg-transparent px-2.5 text-xs text-text placeholder:text-text-muted focus:border-accent"
+                  className="h-6 w-32 rounded-full max-md:h-11 border border-dashed border-border-strong bg-transparent px-2.5 text-xs text-text placeholder:text-text-muted focus:border-accent"
                 />
               </div>
             </FormRow>
@@ -629,7 +629,7 @@ export function TaskForm() {
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="h-7 rounded-sm border border-border bg-surface px-2 text-sm text-text focus:border-accent"
+                className="h-7 rounded-sm border border-border bg-surface px-2 text-ui text-text max-md:h-11 focus:border-accent"
               />
             </FormRow>
 
@@ -644,9 +644,9 @@ export function TaskForm() {
                     value={actualMin}
                     onChange={(e) => setActualMin(e.target.value)}
                     placeholder="—"
-                    className="h-8 w-20 rounded-sm border border-border bg-surface px-2 text-sm tabular-nums text-text placeholder:text-text-muted focus:border-accent"
+                    className="h-8 w-20 rounded-sm max-md:h-11 border border-border bg-surface px-2 text-ui tabular-nums text-text placeholder:text-text-muted focus:border-accent"
                   />
-                  <span className="text-sm text-text-muted">min</span>
+                  <span className="text-ui text-text-muted">min</span>
                 </div>
               </FormRow>
             )}
@@ -660,11 +660,11 @@ export function TaskForm() {
                 {!isEdit && (
                   <div className="flex items-center gap-2 pt-0.5">
                     <Switch checked={repeatEnabled} onChange={setRepeatEnabled} label="Repetir tarea" />
-                    <span className="text-sm text-text-muted">{repeatEnabled ? 'Se repite' : 'No se repite'}</span>
+                    <span className="text-ui text-text-muted">{repeatEnabled ? 'Se repite' : 'No se repite'}</span>
                   </div>
                 )}
                 {isSeries && (
-                  <p className="text-sm text-text-muted">
+                  <p className="text-ui text-text-muted">
                     Forma parte de una serie. Al guardar eliges si el cambio es solo para esta o para esta y las
                     futuras (las completadas no se tocan).
                   </p>
@@ -698,7 +698,7 @@ export function TaskForm() {
                   <button
                     type="button"
                     onClick={() => openBreakdown({ parentTaskId: task.id!, title: title || task.title, notes: notes || undefined })}
-                    className="mt-1 flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+                    className="mt-1 flex items-center gap-1.5 text-ui font-medium text-accent hover:underline"
                   >
                     <Sparkles size={14} strokeWidth={1.75} /> Desglosar con IA
                   </button>
@@ -715,7 +715,7 @@ export function TaskForm() {
               <Trash2 size={14} strokeWidth={1.75} /> Eliminar
             </Button>
           ) : (
-            <label className="flex items-center gap-2 text-sm text-text-muted">
+            <label className="flex items-center gap-2 text-ui text-text-muted">
               <Switch checked={createMore} onChange={setCreateMore} label="Crear otra después de esta" />
               Crear otra
             </label>
@@ -727,7 +727,7 @@ export function TaskForm() {
             {isSeries ? (
               <>
                 {seriesPrompt && (
-                  <span role="status" className="text-sm text-text-muted">
+                  <span role="status" className="text-ui text-text-muted">
                     ¿Aplicar solo a esta o también a las futuras?
                   </span>
                 )}
