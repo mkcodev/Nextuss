@@ -33,10 +33,10 @@ export function PlanningPage() {
   }
 
   return (
-    <div className={cn('mx-auto p-6 lg:p-8', tab === 'objetivos' ? 'max-w-5xl' : 'max-w-6xl')}>
-      <header className="mb-6 flex items-center justify-between">
+    <div className={cn('mx-auto p-4 md:p-6 lg:p-8', tab === 'objetivos' ? 'max-w-5xl' : 'max-w-6xl')}>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-text">{tab === 'objetivos' ? 'Objetivos' : 'Planificación'}</h1>
+          <h1 className="text-xl leading-tight font-semibold tracking-[-0.02em] text-text">{tab === 'objetivos' ? 'Objetivos' : 'Planificación'}</h1>
         </div>
         <Tabs tabs={TABS} value={tab} onChange={setTab} label="Vista de planificación" />
       </header>

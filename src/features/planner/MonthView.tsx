@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   addDays,
   addMonths,
@@ -13,21 +13,21 @@ import {
   startOfWeek,
 } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '../../design/primitives'
 import { cn } from '../../lib/cn'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { dateKey, WEEKDAY_LABELS_ES_FULL } from '../../lib/dates'
 import { getTasksForRange } from '../../db/repositories/tasks'
 import { getOrCreateSettings } from '../../db/repositories/settings'
 import { readSetting } from '../../db/settingsDefaults'
 import { useTaskFormStore } from '../tasks/taskFormStore'
 import { DEFAULT_ENTITY_COLOR } from '../../lib/colors'
+import { PeriodNav } from './PeriodNav'
 
 const MAX_CHIPS = 3
 
 export function MonthView() {
   const [monthStart, setMonthStart] = useState(() => startOfMonth(new Date()))
-  const navigate = useNavigate()
+  const desktop = useMediaQuery('(min-width: 768px)')
   const openEdit = useTaskFormStore((s) => s.openEdit)
   const openCreate = useTaskFormStore((s) => s.openCreate)
   const settings = useLiveQuery(() => getOrCreateSettings(), [])
@@ -65,34 +65,19 @@ export function MonthView() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium capitalize text-text-muted">
-          {format(monthStart, 'MMMM yyyy', { locale: es })}
-        </p>
-        <div className="flex items-center gap-1">
-          {!isCurrentMonth && (
-            <Button variant="ghost" onClick={() => setMonthStart(startOfMonth(new Date()))} className="px-2 py-1 text-xs">
-              Hoy
-            </Button>
-          )}
-          <button
-            onClick={() => setMonthStart((d) => addMonths(d, -1))}
-            className="rounded-md p-1.5 text-text-faint hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronLeft size={16} strokeWidth={2} />
-          </button>
-          <button
-            onClick={() => setMonthStart((d) => addMonths(d, 1))}
-            className="rounded-md p-1.5 text-text-faint hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronRight size={16} strokeWidth={2} />
-          </button>
-        </div>
-      </div>
+      <PeriodNav
+        label={format(monthStart, 'MMMM yyyy', { locale: es })}
+        capitalize
+        prevLabel="Mes anterior"
+        nextLabel="Mes siguiente"
+        onPrev={() => setMonthStart((d) => addMonths(d, -1))}
+        onNext={() => setMonthStart((d) => addMonths(d, 1))}
+        onToday={isCurrentMonth ? null : () => setMonthStart(startOfMonth(new Date()))}
+      />
 
       <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-border bg-border">
         {WEEKDAY_LABELS_ES_FULL.slice(weekStartsOn).concat(WEEKDAY_LABELS_ES_FULL.slice(0, weekStartsOn)).map((label) => (
-          <div key={label} className="bg-bg-soft px-2 py-1.5 text-center text-xs font-medium uppercase text-text-faint">
+          <div key={label} className="bg-bg-soft px-2 py-1.5 text-center text-xs font-medium uppercase text-text-muted">
             {label.slice(0, 3)}
           </div>
         ))}
@@ -102,64 +87,76 @@ export function MonthView() {
           const dayTasks = tasksByDate.get(key) ?? []
           const inMonth = isSameMonth(day, monthStart)
           const today = isSameDay(day, new Date())
+          const dayName = format(day, "d 'de' MMMM", { locale: es })
+          const count = dayTasks.length
 
           return (
-            <button
+            <div
               key={key}
-              onClick={() => openCreate({ scheduledDate: key })}
               className={cn(
-                'flex min-h-[92px] flex-col items-stretch gap-1 bg-bg p-1.5 text-left transition-colors hover:bg-surface-hover',
-                !inMonth && 'opacity-40',
+                'flex min-h-[92px] flex-col items-stretch gap-1 bg-bg p-1.5',
                 today && 'ring-1 ring-inset ring-accent',
               )}
             >
-              <span
+              <button
+                type="button"
+                onClick={() => openCreate({ scheduledDate: key })}
+                aria-label={`Nueva tarea el ${dayName}`}
+                aria-current={today ? 'date' : undefined}
+                title={`Nueva tarea el ${dayName}`}
                 className={cn(
-                  'self-start rounded-full px-1.5 text-xs tabular-nums',
-                  today ? 'bg-accent text-on-accent' : 'text-text-faint',
+                  'flex min-h-6 min-w-6 items-center justify-center self-start rounded-full px-1.5 text-xs tabular-nums transition-colors max-md:min-h-11 max-md:min-w-11',
+                  today ? 'bg-accent text-on-accent' : cn('hover:bg-surface-hover', inMonth ? 'text-text-muted' : 'text-text-faint'),
                 )}
               >
                 {format(day, 'd')}
-              </span>
-              <div className="flex-1 space-y-0.5">
-                {dayTasks.slice(0, MAX_CHIPS).map((t) => (
-                  <div
-                    key={t.id}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      openEdit(t)
-                    }}
-                    title={t.title}
-                    className={cn(
-                      'flex items-center gap-1 truncate rounded-xs bg-surface px-1 py-0.5 text-xs text-text',
-                      t.status === 'done' && 'opacity-50 line-through',
-                    )}
+              </button>
+              {desktop ? (
+                <div className="flex-1 space-y-0.5">
+                  {dayTasks.slice(0, MAX_CHIPS).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => openEdit(t)}
+                      title={t.title}
+                      className={cn(
+                        'flex w-full items-center gap-1 truncate rounded-xs bg-surface px-1 py-0.5 text-left text-xs transition-colors hover:bg-surface-hover',
+                        t.status === 'done' ? 'text-text-muted line-through' : 'text-text',
+                        !inMonth && 'text-text-muted',
+                      )}
+                    >
+                      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: t.color ?? DEFAULT_ENTITY_COLOR }} />
+                      <span className="truncate">{t.title}</span>
+                    </button>
+                  ))}
+                  {count > MAX_CHIPS && (
+                    <Link
+                      to={`/?d=${key}`}
+                      className="block px-1 text-left text-xs text-text-muted hover:text-accent-text hover:underline"
+                    >
+                      +{count - MAX_CHIPS} más
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                count > 0 && (
+                  <Link
+                    to={`/?d=${key}`}
+                    aria-label={`${count} ${count === 1 ? 'tarea' : 'tareas'} el ${dayName}, ver el día`}
+                    className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm hover:bg-surface-hover"
                   >
-                    <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: t.color ?? DEFAULT_ENTITY_COLOR }} />
-                    <span className="truncate">{t.title}</span>
-                  </div>
-                ))}
-                {dayTasks.length > MAX_CHIPS && (
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      navigate(`/?d=${key}`)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Enter' && e.key !== ' ') return
-                      e.preventDefault()
-                      e.stopPropagation()
-                      navigate(`/?d=${key}`)
-                    }}
-                    className="block px-1 text-left text-xs text-text-faint hover:text-accent hover:underline"
-                  >
-                    +{dayTasks.length - MAX_CHIPS} más
-                  </span>
-                )}
-              </div>
-            </button>
+                    <span aria-hidden="true" className="flex gap-0.5">
+                      {dayTasks.slice(0, MAX_CHIPS).map((t) => (
+                        <span key={t.id} className="size-1.5 rounded-full" style={{ backgroundColor: t.color ?? DEFAULT_ENTITY_COLOR }} />
+                      ))}
+                    </span>
+                    <span aria-hidden="true" className="text-xs tabular-nums text-text-muted">
+                      {count}
+                    </span>
+                  </Link>
+                )
+              )}
+            </div>
           )
         })}
       </div>
