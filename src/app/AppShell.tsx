@@ -91,7 +91,7 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom))] focus:outline-none md:pb-0"
+          className="flex-1 overflow-y-auto pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))] focus:outline-none md:pt-0 md:pb-0"
         >
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
