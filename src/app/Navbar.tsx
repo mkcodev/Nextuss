@@ -108,7 +108,7 @@ export function Navbar() {
     NAV_ITEMS.find((item) => location.pathname.startsWith(item.to) && item.to !== '/')?.label
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3">
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3 max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[var(--z-sticky)] max-md:h-[calc(3.5rem+env(safe-area-inset-top))] max-md:bg-bg/80 max-md:pt-[env(safe-area-inset-top)] max-md:backdrop-blur-lg max-md:backdrop-saturate-150">
       <button
         onClick={toggleLeft}
         title="Colapsar navegación (Alt+H)"
@@ -136,7 +136,7 @@ export function Navbar() {
 
       <button
         onClick={openPalette}
-        className="ml-2 flex h-7.5 min-w-0 flex-1 items-center gap-2 rounded-[7px] bg-surface px-3 text-left text-text-muted shadow-edge transition-colors duration-(--dur-fast) hover:bg-surface-hover md:w-[min(384px,32vw)] md:flex-none"
+        className="ml-2 flex h-7.5 min-w-0 flex-1 max-md:h-10 items-center gap-2 rounded-[7px] bg-surface px-3 text-left text-text-muted shadow-edge transition-colors duration-(--dur-fast) hover:bg-surface-hover md:w-[min(384px,32vw)] md:flex-none"
       >
         <Search size={14} strokeWidth={1.75} />
         <span className="flex-1 truncate text-ui">Buscar o ejecutar un comando…</span>
@@ -163,7 +163,7 @@ export function Navbar() {
           onClick={() => openQuickAdd()}
           aria-label="Nueva tarea"
           title="Nueva tarea (n)"
-          className="flex h-7.5 items-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 text-ui font-medium text-text shadow-card transition-colors duration-(--dur-fast) hover:bg-surface-hover"
+          className="flex h-7.5 items-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 max-md:h-10 max-md:min-w-10 max-md:justify-center text-ui font-medium text-text shadow-card transition-colors duration-(--dur-fast) hover:bg-surface-hover"
         >
           <Plus size={14} strokeWidth={2} />
           <span className="hidden sm:inline">Nuevo</span>
