@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './schema'
-import { toggleTaskDone } from './repositories/tasks'
+import { toggleTaskDone, undoTaskCompletion } from './repositories/tasks'
 import {
   createRecurrenceRule,
   detachOccurrence,
@@ -87,9 +87,39 @@ describe('handleRecurringCompletion (modo completion)', () => {
     const tasks = await db.tasks.toArray()
     expect(tasks).toHaveLength(2)
   })
+
+  it('deshacer con undoTaskCompletion borra la ocurrencia generada y permite generarla de nuevo', async () => {
+    await createRecurrenceRule(
+      baseRule({ freq: 'daily', interval: 3, mode: 'completion', startDate: '2026-01-01' }),
+      '2026-01-01',
+    )
+    const first = (await db.tasks.toArray())[0]
+    const result = await toggleTaskDone(first.id!)
+    expect(result.spawnedOccurrenceId).toBeDefined()
+    expect(await db.tasks.count()).toBe(2)
+
+    await undoTaskCompletion(first.id!, result.spawnedOccurrenceId)
+    expect(await db.tasks.count()).toBe(1)
+    expect((await db.tasks.get(first.id!))?.status).toBe('planned')
+
+    await toggleTaskDone(first.id!)
+    expect(await db.tasks.count()).toBe(2)
+  })
+
+  it('deshacer no borra la ocurrencia generada si ya se completó', async () => {
+    await createRecurrenceRule(
+      baseRule({ freq: 'daily', interval: 3, mode: 'completion', startDate: '2026-01-01' }),
+      '2026-01-01',
+    )
+    const first = (await db.tasks.toArray())[0]
+    const result = await toggleTaskDone(first.id!)
+    await toggleTaskDone(result.spawnedOccurrenceId!)
+    await undoTaskCompletion(first.id!, result.spawnedOccurrenceId)
+    expect(await db.tasks.get(result.spawnedOccurrenceId!)).toBeDefined()
+  })
 })
 
-describe('detachOccurrence / updateRuleAndFutureOccurrences / stopRecurrence', () => {
+describe('detachOccurrence / updateRule / updateRuleAndFutureOccurrences / stopRecurrence', () => {
   it('detachOccurrence deja la tarea como normal, ya no pertenece a la serie', async () => {
     const ruleId = await createRecurrenceRule(baseRule({ startDate: '2026-01-01' }), '2026-01-01')
     const task = (await db.tasks.toArray())[0]

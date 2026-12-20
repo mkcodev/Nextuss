@@ -27,3 +27,30 @@ describe('TaskRow', () => {
     expect(screen.getByRole('checkbox', { name: 'Reabrir "Escribir informe"' }).getAttribute('aria-checked')).toBe('true')
   })
 })
+
+describe('TaskRow · deslizar para completar', () => {
+  function mockMedia(matches: boolean) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  }
+
+  it('en táctil estrecho muestra la capa «Completar» tras la fila', async () => {
+    mockMedia(true)
+    const id = await createTask({ title: 'Escribir informe' })
+    render(<TaskRow task={(await getTask(id))!} onOpen={() => {}} />)
+    expect(screen.getByText('Completar')).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('sin táctil estrecho (escritorio) no hay capa ni gesto', async () => {
+    mockMedia(false)
+    const id = await createTask({ title: 'Escribir informe' })
+    render(<TaskRow task={(await getTask(id))!} onOpen={() => {}} />)
+    expect(screen.queryByText('Completar')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})

@@ -87,6 +87,8 @@ export const PRESET = {
     exit: { y: '100%', transition: { duration: DUR.base, ease: EASE.exit } },
     transition: SPRING.ui,
   },
+  /** Deslizar para completar (`TaskRow`): la fila sigue al dedo y vuelve con el muelle de la interfaz. */
+  swipe: { dragElastic: 0, transition: SPRING.ui },
   /** Microcelebración: destello de la fila. */
   celebrateFlash: { animate: { opacity: [0, 1, 0] }, transition: { duration: DUR.celebrate, ease: 'easeOut' as const } },
   /** Microcelebración: línea que barre el borde inferior. */

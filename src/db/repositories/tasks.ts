@@ -289,6 +289,18 @@ export async function listAllTasks(): Promise<Task[]> {
   return db.tasks.where('deletedAt').equals(0).toArray()
 }
 
+/** «Deshacer» de una completación: vuelve a abrir la tarea y, si la completación generó la siguiente
+ * ocurrencia de una serie, la borra en duro (sin papelera: `occurrenceExists` cuenta también la
+ * papelera y, si no, al volver a completar ya no se generaría). Solo se borra si sigue intacta. */
+export async function undoTaskCompletion(id: number, spawnedOccurrenceId?: number): Promise<void> {
+  await db.transaction('rw', [db.tasks, db.projects, db.progress, db.attributes, db.achievements, db.recurrenceRules], async () => {
+    await toggleTaskDone(id)
+    if (spawnedOccurrenceId == null) return
+    const spawned = await db.tasks.get(spawnedOccurrenceId)
+    if (spawned && spawned.deletedAt === 0 && spawned.status !== 'done') await db.tasks.delete(spawnedOccurrenceId)
+  })
+}
+
 export async function addActualMinutes(id: number, minutes: number) {
   const task = await db.tasks.get(id)
   if (!task) return
@@ -301,6 +313,8 @@ export interface ToggleTaskResult {
   leveledUp: boolean
   newLevel: number
   unlockedAchievements: string[]
+  /** Id de la ocurrencia siguiente que creó esta completación (serie en modo `completion`). */
+  spawnedOccurrenceId?: number
 }
 
 /** Delta reversible como `setHabitLog`/`toggleGoalDone` (Fase 8.6): desmarcar devuelve exactamente el
@@ -370,9 +384,10 @@ export async function toggleTaskDone(id: number): Promise<ToggleTaskResult> {
         }
       }
 
-      if (isRoot && done && task.recurrenceId) await handleRecurringCompletion(task)
+      const spawnedOccurrenceId =
+        isRoot && done && task.recurrenceId ? await handleRecurringCompletion(task) : undefined
 
-      return { done, xpDelta, leveledUp, newLevel, unlockedAchievements }
+      return { done, xpDelta, leveledUp, newLevel, unlockedAchievements, spawnedOccurrenceId }
     },
   )
   // Tras confirmar la transacción: un oyente nunca ve una tarea «completada» que luego se deshizo.
