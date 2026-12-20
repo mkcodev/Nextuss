@@ -95,9 +95,9 @@ Todo va a `rediseno-v2/integracion`; solo el PR final va a `main`.
 | C | Ajuste de la microcelebración | hecha |
 | 2 | Hoy con Línea | hecha |
 | Retos R0-R3 | Página de retos, datos y plugin | hecha |
-| 3 | Tareas y Proyectos (división de `TasksPage`, lista, formularios, deslizar para completar en móvil) | en curso (#203) |
-| 4 | Planificación: Timeline y `TaskBlock`, página de Planificación y Virtualización/Cabina (solo lo visual) | pendiente, necesita OK |
-| 5 | Hábitos (con `HabitCard`), Objetivos, Estadísticas y Rutinas | pendiente |
+| 3 | Tareas y Proyectos (división de `TasksPage`, lista, formularios, deslizar para completar en móvil) | hecha (#203) |
+| 4 | Planificación: Timeline y `TaskBlock` (4.1) y página de Planificación (4.2); Virtualización/Cabina (4.3) descartada | hecha (#212) |
+| 5 | Hábitos (con `HabitCard`), Objetivos, Estadísticas y Rutinas; incluye #193 (XP sin `gamification`) | en curso (#217) |
 | 6 | Ajustes, Plugins y Copias; migración a `<dialog>` nativo; Input a 16 px; pasada final de `modern-web-guidance` | pendiente |
 | Final | PR de la integración a `main`, con OK explícito | pendiente |
 

@@ -14,6 +14,7 @@ import { createAttribute, getOrCreateProgress } from './repositories/gamificatio
 import { SHIELDS_PER_MONTH } from '../lib/streaks'
 import { XP_PER_COMPLETION } from '../lib/xp'
 import { dateKey } from '../lib/dates'
+import { usePluginsStore } from '../features/plugins/pluginsStore'
 import type { Habit } from './types'
 
 type HabitInput = Omit<Habit, 'id' | 'createdAt' | 'archived' | 'deletedAt' | 'sortKey'>
@@ -30,6 +31,7 @@ beforeEach(async () => {
   await db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) await table.clear()
   })
+  usePluginsStore.getState().setStored(undefined)
 })
 
 describe('createHabit / listHabits', () => {
@@ -74,6 +76,39 @@ describe('setHabitLog', () => {
     expect((await getOrCreateProgress()).totalXp).toBe(0)
     expect((await db.attributes.get(attributeId))!.xp).toBe(0)
     expect(await db.habitLogs.count()).toBe(1)
+  })
+
+  it('con gamification apagado completa sin XP (global ni de atributo) y no lo reparte al encenderlo', async () => {
+    usePluginsStore.getState().setStored({ gamification: false })
+    const attributeId = (await createAttribute({ name: 'Mente', icon: 'brain', color: '#000' })) as number
+    const id = await createHabit(habit({ attributeId }))
+    const done = await setHabitLog(id, '2026-09-20', 1)
+    expect(done).toMatchObject({ completed: true, newlyCompleted: true, xpDelta: 0 })
+    expect((await getLog(id, '2026-09-20'))!.xpAwarded).toBe(0)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+
+    usePluginsStore.getState().setStored(undefined)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+    await setHabitLog(id, '2026-09-20', 0)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+    expect((await db.attributes.get(attributeId))!.xp).toBe(0)
+  })
+
+  it('deshacer resta lo concedido aunque el plugin se apague entre medias', async () => {
+    const id = await createHabit(habit())
+    await setHabitLog(id, '2026-09-20', 1)
+    usePluginsStore.getState().setStored({ gamification: false })
+    const undone = await setHabitLog(id, '2026-09-20', 0)
+    expect(undone.xpDelta).toBe(-XP_PER_COMPLETION)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
+  })
+
+  it('un registro anterior al campo xpAwarded se deshace con XP_PER_COMPLETION', async () => {
+    const id = await createHabit(habit())
+    await db.habitLogs.add({ habitId: id, date: '2026-09-20', value: 1, completed: true, loggedAt: 1 })
+    await db.progress.put({ id: 1, totalXp: XP_PER_COMPLETION, level: 1 } as never)
+    await setHabitLog(id, '2026-09-20', 0)
+    expect((await getOrCreateProgress()).totalXp).toBe(0)
   })
 
   it('only completes a quantity habit once the target is reached', async () => {

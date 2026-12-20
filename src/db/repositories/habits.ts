@@ -11,6 +11,7 @@ import {
   applyAttributeXpDelta,
   applyXpDelta,
   consumeShield,
+  gamifiedXp,
   refillShieldsIfNewMonth,
   unlockAchievement,
 } from './gamification'
@@ -93,6 +94,8 @@ export interface LogHabitResult {
   newlyCompleted: boolean
   /** Valor anterior del día (0 si no había registro), para poder deshacer. */
   previousValue: number
+  /** XP aplicado por este registro (0 si no cambió el cumplido o la gamificación está apagada). */
+  xpDelta: number
   habitName: string
   leveledUp: boolean
   newLevel: number
@@ -124,18 +127,28 @@ export async function setHabitLog(
       const wasCompleted = existing?.completed ?? false
       justCompleted = completed && !wasCompleted
 
+      // XP reversible: se guarda lo concedido en el propio registro; desmarcar devuelve exactamente eso
+      // (los registros anteriores a este campo valen XP_PER_COMPLETION).
+      let xpAwarded = existing?.xpAwarded ?? (wasCompleted ? XP_PER_COMPLETION : 0)
+      let xpDelta = 0
+      if (completed && !wasCompleted) {
+        xpAwarded = gamifiedXp(XP_PER_COMPLETION)
+        xpDelta = xpAwarded
+      } else if (!completed && wasCompleted) {
+        xpDelta = -xpAwarded
+        xpAwarded = 0
+      }
+
       const loggedAt = Date.now()
       if (existing) {
-        await db.habitLogs.update(existing.id!, { value, completed, note, shieldUsed: false, loggedAt })
+        await db.habitLogs.update(existing.id!, { value, completed, note, shieldUsed: false, loggedAt, xpAwarded })
       } else {
-        await db.habitLogs.add({ habitId, date, value, completed, note, shieldUsed: false, loggedAt })
+        await db.habitLogs.add({ habitId, date, value, completed, note, shieldUsed: false, loggedAt, xpAwarded })
       }
 
       let leveledUp = false
       let newLevel = 1
-      const delta = (completed ? 1 : 0) - (wasCompleted ? 1 : 0)
-      if (delta !== 0) {
-        const xpDelta = delta * XP_PER_COMPLETION
+      if (xpDelta !== 0) {
         const result = await applyXpDelta(xpDelta)
         leveledUp = result.leveledUp
         newLevel = result.level
@@ -167,6 +180,7 @@ export async function setHabitLog(
         completed,
         newlyCompleted: completed && !wasCompleted,
         previousValue: existing?.value ?? 0,
+        xpDelta,
         habitName: habit.name,
         leveledUp,
         newLevel,

@@ -11,6 +11,7 @@ import { todayKey, isHabitScheduledOn, dateKey, parseDateKey, weekKey } from '..
 import { useHabitsWithStats } from '../habits/useHabitsWithStats'
 import { HabitCard } from '../habits/HabitCard'
 import { activateHabitEntry } from '../habits/activateHabit'
+import { useCelebratedHabit } from '../habits/useCelebratedHabit'
 import { useHabitFormStore } from '../habits/habitFormStore'
 import { useContextPanel } from '../../app/dock/contextPanelStore'
 import { usePageTitle } from '../../app/pageTitleStore'
@@ -47,6 +48,7 @@ export function TodayView() {
   const [searchParams, setSearchParams] = useSearchParams()
   const dParam = searchParams.get('d')
   const date = dParam ?? today
+  const { log } = useCelebratedHabit()
   const isToday = date === today
   const entries = useHabitsWithStats(date)
   const openCreate = useHabitFormStore((s) => s.openCreate)
@@ -166,7 +168,7 @@ export function TodayView() {
           onPrev: () => setSelectedIndex((i) => Math.max(i - 1, 0)),
           onActivate: () => {
             const entry = todaysEntries[selectedIndex]
-            if (entry) activateHabitEntry(entry, date)
+            if (entry) void activateHabitEntry(entry, date, log)
           },
         }
       : null,

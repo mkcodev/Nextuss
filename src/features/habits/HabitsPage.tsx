@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Archive, ChevronDown, ChevronUp, Plus, Repeat, Sparkles } from 'lucide-react'
-import { Button, DropIndicator, EmptyState, Skeleton } from '../../design/primitives'
+import { Button, DropIndicator, EmptyState, MoveButtons, Skeleton } from '../../design/primitives'
 import { CalendarHeatmap } from '../stats/charts/CalendarHeatmap'
 import { describeHabitSchedule, subDaysKey, todayKey } from '../../lib/dates'
 import { archiveHabit, getHabitLogs, getHabitLogsForHabits, moveHabitBetween } from '../../db/repositories/habits'
@@ -9,6 +9,8 @@ import { WeekStrip } from './WeekStrip'
 import { useHabitsWithStats, type HabitWithStats } from './useHabitsWithStats'
 import { HabitCard } from './HabitCard'
 import { activateHabitEntry } from './activateHabit'
+import { useCelebratedHabit } from './useCelebratedHabit'
+import { announce } from '../../lib/announce'
 import { useHabitFormStore } from './habitFormStore'
 import { useContextPanel } from '../../app/dock/contextPanelStore'
 import { useListNav } from '../../app/shortcuts/listNavStore'
@@ -51,6 +53,7 @@ function HabitDetailPanel({ entry }: { entry: HabitWithStats }) {
 
 export function HabitsPage() {
   const date = todayKey()
+  const { log } = useCelebratedHabit()
   const [showArchived, setShowArchived] = useState(false)
   const allEntries = useHabitsWithStats(date, showArchived)
   const activeEntries = useMemo(() => allEntries?.filter((e) => !e.habit.archived), [allEntries])
@@ -120,7 +123,7 @@ export function HabitsPage() {
           onPrev: () => setSelectedIndex((i) => Math.max(i - 1, 0)),
           onActivate: () => {
             const entry = activeEntries[selectedIndex]
-            if (entry) activateHabitEntry(entry, date)
+            if (entry) void activateHabitEntry(entry, date, log)
           },
           onCreate: openCreate,
         }
@@ -131,6 +134,16 @@ export function HabitsPage() {
     if (!activeEntries) return
     const n = reorderNeighbors(activeEntries.map((e) => e.habit), (h) => h.id, draggedId, targetId, position)
     if (n) void moveHabitBetween(draggedId, n.before, n.after)
+  }
+  // Subir/Bajar con un toque (WCAG 2.5.7): misma función de movimiento que el arrastre y Alt+flechas.
+  const moveBy = (index: number, direction: 'up' | 'down') => {
+    if (!activeEntries) return
+    const entry = activeEntries[index]
+    const neighbor = activeEntries[direction === 'up' ? index - 1 : index + 1]
+    if (!entry || !neighbor) return
+    handleMove(entry.habit.id!, neighbor.habit.id!, direction === 'up' ? 'before' : 'after')
+    const position = direction === 'up' ? index : index + 2
+    announce(`${entry.habit.name} movido a la posición ${position} de ${activeEntries.length}`)
   }
   const dnd = useDragReorder({
     mime: HABIT_DRAG_MIME,
@@ -213,6 +226,13 @@ export function HabitsPage() {
                 <ChevronDown size={12} strokeWidth={2} />
               )}
             </button>
+            <MoveButtons
+              name={entry.habit.name}
+              index={i}
+              count={activeEntries?.length ?? 0}
+              onMove={(direction) => moveBy(i, direction)}
+              className="ml-auto flex items-center gap-1"
+            />
             </div>
             {expandedId === entry.habit.id && (
               <div className="mt-1.5">

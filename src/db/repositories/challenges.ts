@@ -4,8 +4,7 @@ import { trashRows } from '../trash'
 import type { Challenge, ChallengeDay } from '../types'
 import { todayKey } from '../../lib/dates'
 import { XP_PER_CHALLENGE_DAY } from '../../lib/xp'
-import { isPluginEnabled } from '../../features/plugins/pluginsStore'
-import { applyXpDelta, unlockAchievement } from './gamification'
+import { applyXpDelta, gamifiedXp, unlockAchievement } from './gamification'
 import { CHALLENGE_COUNT_ACHIEVEMENT_THRESHOLDS } from '../../lib/achievementThresholds'
 import {
   CUSTOM_KIND,
@@ -21,12 +20,6 @@ import {
 } from '../../lib/challenges/custom'
 import { addDaysKey, eachDayKey, endDateFor } from '../../lib/challenges/dayRange'
 import { reconcileCustom, type Reconciliation } from '../../lib/challenges/customStreak'
-
-/** XP de retos solo con la gamificación activa EN ESE MOMENTO: apagada, se guarda 0 y no se reparte
- * con efecto retroactivo al encenderla. */
-export function gamifiedXp(amount: number): number {
-  return isPluginEnabled('gamification') ? amount : 0
-}
 
 /** Una operación no permitida por el estado del reto. El mensaje va tal cual a la interfaz. */
 export class ChallengeActionError extends Error {
