@@ -97,14 +97,14 @@ export async function createRecurrenceRule(
  * siguiente, desplazada desde la fecha real de finalización, no desde la fecha que tenía programada
  * esta ocurrencia. No hace nada si la tarea no pertenece a una serie, si la regla ya no existe (se
  * detuvo la serie), o si la serie no es de modo `completion`. */
-export async function handleRecurringCompletion(task: Task, today: string = todayKey()): Promise<void> {
-  if (!task.recurrenceId) return
+export async function handleRecurringCompletion(task: Task, today: string = todayKey()): Promise<number | undefined> {
+  if (!task.recurrenceId) return undefined
   const rule = await db.recurrenceRules.get(task.recurrenceId)
-  if (!rule || rule.mode !== 'completion' || rule.id == null) return
+  if (!rule || rule.mode !== 'completion' || rule.id == null) return undefined
   const nextDate = nextCompletionOccurrence(rule, today)
-  if (!nextDate) return
-  if (await occurrenceExists(rule.id, nextDate)) return
-  await createTask(taskPayloadFromRule(rule, nextDate))
+  if (!nextDate) return undefined
+  if (await occurrenceExists(rule.id, nextDate)) return undefined
+  return createTask(taskPayloadFromRule(rule, nextDate))
 }
 
 /** Desvincula una ocurrencia de su serie: queda como una tarea normal, ya no cuenta para la
