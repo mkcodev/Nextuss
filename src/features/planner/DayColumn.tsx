@@ -117,8 +117,8 @@ function DayColumnImpl({
 
       {showNowLine && (
         <div className="pointer-events-none absolute inset-x-0 z-[2] flex items-center gap-1" style={{ top: nowY }}>
-          <span className="-ml-1 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-          <div className="h-px flex-1 bg-danger/70" />
+          <span className="-ml-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <div className="h-px flex-1 bg-accent/70" />
         </div>
       )}
 

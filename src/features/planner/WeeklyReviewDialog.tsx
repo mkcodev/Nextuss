@@ -133,13 +133,15 @@ export function WeeklyReviewDialog() {
   return (
     <Dialog open={open} onClose={handleClose} title="Revisión semanal">
       <div className="space-y-4">
-        <div className="flex items-center gap-1.5">
-          {([1, 2, 3] as Step[]).map((s) => (
-            <div
-              key={s}
-              className={cn('h-1 flex-1 rounded-full', s <= step ? 'bg-accent' : 'bg-border')}
-            />
-          ))}
+        <div>
+          <p aria-live="polite" className="mb-1.5 text-xs font-medium tabular-nums text-text-muted">
+            Paso {step} de 3
+          </p>
+          <div aria-hidden="true" className="flex items-center gap-1.5">
+            {([1, 2, 3] as Step[]).map((s) => (
+              <div key={s} className={cn('h-1 flex-1 rounded-full', s <= step ? 'bg-accent' : 'bg-border')} />
+            ))}
+          </div>
         </div>
 
         {step === 1 && (
@@ -152,18 +154,19 @@ export function WeeklyReviewDialog() {
             ) : (
               <>
                 <p className="text-sm text-text">
-                  Completaste <span className="font-semibold text-accent">{completedCount}</span> de{' '}
-                  {previousGoals.length}.
+                  Completaste <span className="font-semibold tabular-nums text-accent-text">{completedCount}</span> de{' '}
+                  <span className="tabular-nums">{previousGoals.length}</span>.
                 </p>
                 <ul className="space-y-1">
                   {previousGoals.map((g) => (
-                    <li key={g.id} className="flex items-center gap-2 text-sm">
+                    <li key={g.id} className="flex items-center gap-2 text-ui">
                       {g.done ? (
-                        <Check size={14} className="shrink-0 text-accent" />
+                        <Check size={14} aria-hidden="true" className="shrink-0 text-accent-text" />
                       ) : (
-                        <X size={14} className="shrink-0 text-text-faint" />
+                        <X size={14} aria-hidden="true" className="shrink-0 text-text-muted" />
                       )}
-                      <span className={cn('truncate', g.done && 'text-text-faint line-through')}>{g.title}</span>
+                      <span className="sr-only">{g.done ? 'Hecho:' : 'Pendiente:'}</span>
+                      <span className={cn('truncate', g.done && 'text-text-muted line-through')}>{g.title}</span>
                     </li>
                   ))}
                 </ul>
@@ -171,20 +174,21 @@ export function WeeklyReviewDialog() {
             )}
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="block text-xs font-medium text-text-muted">¿Cómo fue la semana? (opcional)</label>
+                <label htmlFor="weekly-review-reflection" className="block text-xs font-medium text-text-muted">¿Cómo fue la semana? (opcional)</label>
                 {aiAvailable && (
                   <button
                     type="button"
                     onClick={generateSummary}
                     disabled={summarizing}
-                    className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
+                    className="flex items-center gap-1 text-xs font-medium text-accent-text hover:underline disabled:opacity-50"
                   >
-                    {summarizing ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} strokeWidth={1.75} />}
+                    {summarizing ? <Loader2 size={11} aria-hidden="true" className="animate-spin" /> : <Sparkles size={11} strokeWidth={1.75} aria-hidden="true" />}
                     Generar con IA
                   </button>
                 )}
               </div>
               <Textarea
+                id="weekly-review-reflection"
                 value={reflection}
                 onChange={(e) => setReflection(e.target.value)}
                 rows={3}
@@ -205,26 +209,30 @@ export function WeeklyReviewDialog() {
                 {incompleteGoals.map((g) => (
                   <div key={g.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
                     <span className="min-w-0 flex-1 truncate text-sm text-text">{g.title}</span>
-                    <button
-                      type="button"
-                      onClick={() => setDecision(g.id!, 'carry')}
-                      className={cn(
-                        'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium',
-                        decisions[g.id!] === 'carry' ? 'bg-accent-soft text-accent' : 'text-text-faint hover:text-text',
-                      )}
-                    >
-                      Llevar <ArrowRight size={11} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDecision(g.id!, 'drop')}
-                      className={cn(
-                        'rounded-md px-2 py-1 text-xs font-medium',
-                        decisions[g.id!] === 'drop' ? 'bg-danger/10 text-danger' : 'text-text-faint hover:text-text',
-                      )}
-                    >
-                      Descartar
-                    </button>
+                    <div role="group" aria-label={`Qué hacer con «${g.title}»`} className="flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        aria-pressed={decisions[g.id!] === 'carry'}
+                        onClick={() => setDecision(g.id!, 'carry')}
+                        className={cn(
+                          'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium max-md:min-h-11',
+                          decisions[g.id!] === 'carry' ? 'bg-accent-soft text-accent-text' : 'text-text-muted hover:text-text',
+                        )}
+                      >
+                        Llevar <ArrowRight size={11} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={decisions[g.id!] === 'drop'}
+                        onClick={() => setDecision(g.id!, 'drop')}
+                        className={cn(
+                          'rounded-md px-2 py-1 text-xs font-medium max-md:min-h-11',
+                          decisions[g.id!] === 'drop' ? 'bg-danger/10 text-danger' : 'text-text-muted hover:text-text',
+                        )}
+                      >
+                        Descartar
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -243,6 +251,7 @@ export function WeeklyReviewDialog() {
                   value={t}
                   onChange={(e) => setNewGoalTitle(i, e.target.value)}
                   placeholder="Objetivo de la semana…"
+                  aria-label={`Objetivo ${i + 1} de la nueva semana`}
                   className="!px-3"
                 />
               ))}
@@ -251,9 +260,9 @@ export function WeeklyReviewDialog() {
               <button
                 type="button"
                 onClick={() => setNewGoalTitles((prev) => [...prev, ''])}
-                className="flex items-center gap-1 text-xs font-medium text-text-muted hover:text-text"
+                className="flex items-center gap-1 text-xs font-medium text-text-muted hover:text-text max-md:min-h-11"
               >
-                <Plus size={13} /> Añadir otro
+                <Plus size={13} aria-hidden="true" /> Añadir otro
               </button>
             )}
           </div>
