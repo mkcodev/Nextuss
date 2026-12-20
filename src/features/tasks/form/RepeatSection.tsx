@@ -50,10 +50,10 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={intervalId} className="text-sm text-text-muted">
+        <label htmlFor={intervalId} className="text-ui text-text-muted">
           Cada
         </label>
-        <NumberInput id={intervalId} value={value.interval} onChange={(interval) => onChange({ interval })} className="h-7 w-14" />
+        <NumberInput id={intervalId} value={value.interval} onChange={(interval) => onChange({ interval })} className="h-7 w-14 max-md:h-11" />
         <ToggleGroup
           label="Unidad de repetición"
           options={FREQ_OPTIONS}
@@ -81,7 +81,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
               aria-label={WEEKDAY_LABELS_ES_FULL[day]}
               title={WEEKDAY_LABELS_ES_FULL[day]}
               onClick={() => onChange({ byWeekday: toggle(value.byWeekday, day) })}
-              className={cn(dayButton(value.byWeekday.includes(day)), 'size-8')}
+              className={cn(dayButton(value.byWeekday.includes(day)), 'relative size-8 after:absolute after:-inset-1 after:content-[""] max-md:after:-inset-y-1.5')}
             >
               {WEEKDAY_LABELS_ES[day]}
             </button>
@@ -98,7 +98,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
               aria-pressed={value.byMonthDay.includes(day)}
               aria-label={`Día ${day}`}
               onClick={() => onChange({ byMonthDay: toggle(value.byMonthDay, day) })}
-              className={cn(dayButton(value.byMonthDay.includes(day)), 'h-7 tabular-nums')}
+              className={cn(dayButton(value.byMonthDay.includes(day)), 'relative h-7 tabular-nums after:absolute after:-inset-x-0.5 after:-inset-y-2 after:content-[""] md:after:hidden')}
             >
               {day}
             </button>
@@ -107,7 +107,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
       )}
 
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-danger">
+        <p id={errorId} role="alert" className="text-ui text-danger">
           {error}
         </p>
       )}
@@ -121,7 +121,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
               ['completion', 'Tras completar'],
             ] as const
           ).map(([mode, label]) => (
-            <label key={mode} className="flex items-center gap-2 text-sm text-text">
+            <label key={mode} className="flex items-center gap-2 text-ui text-text max-md:min-h-11">
               <input
                 type="radio"
                 name={modeName}
@@ -141,7 +141,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={untilId} className="text-sm text-text-muted">
+        <label htmlFor={untilId} className="text-ui text-text-muted">
           Hasta
         </label>
         <input
@@ -150,7 +150,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
           value={value.until}
           onChange={(e) => onChange({ until: e.target.value })}
           aria-describedby={untilHintId}
-          className="h-7 rounded-sm border border-border bg-surface px-2 text-sm text-text focus:border-accent"
+          className="h-7 rounded-sm border border-border bg-surface px-2 text-ui text-text max-md:h-11 focus:border-accent"
         />
         <span id={untilHintId} className="text-xs text-text-muted">
           opcional
@@ -160,7 +160,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
       {onStop &&
         (confirmStop ? (
           // Es irreversible (borra la regla), así que se pide confirmación en el sitio.
-          <div role="group" aria-label="Confirmar dejar de repetir" className="flex flex-wrap items-center gap-2 text-sm">
+          <div role="group" aria-label="Confirmar dejar de repetir" className="flex flex-wrap items-center gap-2 text-ui">
             <span className="text-text">¿Dejar de repetir? Las próximas no se crearán.</span>
             <button type="button" autoFocus onClick={() => setConfirmStop(false)} className="rounded-sm px-2 py-1 font-medium text-text-muted hover:bg-surface-hover hover:text-text">
               No
@@ -170,7 +170,7 @@ export function RepeatSection({ value, onChange, onStop, error }: RepeatSectionP
             </button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmStop(true)} className="text-sm font-medium text-danger hover:underline">
+          <button type="button" onClick={() => setConfirmStop(true)} className="text-ui font-medium text-danger hover:underline">
             Dejar de repetir
           </button>
         ))}
