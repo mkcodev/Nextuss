@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { Tabs, SegmentedControl } from '../../design/primitives'
+import { SegmentedControl } from '../../design/primitives'
 import { STATS_RANGE_OPTIONS, type StatsRange } from './range'
 import { ResumenTab } from './tabs/ResumenTab'
 import { HabitosTab } from './tabs/HabitosTab'
@@ -8,18 +8,18 @@ import { InsightsTab } from './tabs/InsightsTab'
 import { InformesTab } from './tabs/InformesTab'
 
 type Tab = 'resumen' | 'habitos' | 'tiempo' | 'insights' | 'informes'
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'resumen', label: 'Resumen' },
-  { key: 'habitos', label: 'Hábitos' },
-  { key: 'tiempo', label: 'Tiempo' },
-  { key: 'insights', label: 'Insights' },
-  { key: 'informes', label: 'Informes' },
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'resumen', label: 'Resumen' },
+  { value: 'habitos', label: 'Hábitos' },
+  { value: 'tiempo', label: 'Tiempo' },
+  { value: 'insights', label: 'Insights' },
+  { value: 'informes', label: 'Informes' },
 ]
 
 export function StatsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
-  const tab: Tab = TABS.some((t) => t.key === tabParam) ? (tabParam as Tab) : 'resumen'
+  const tab: Tab = TABS.some((t) => t.value === tabParam) ? (tabParam as Tab) : 'resumen'
   const rangeParam = searchParams.get('range')
   const range: StatsRange = STATS_RANGE_OPTIONS.some((r) => r.value === rangeParam) ? (rangeParam as StatsRange) : '30d'
 
@@ -38,14 +38,23 @@ export function StatsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6 lg:p-8">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-text">Cómo te ha ido</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {tab !== 'informes' && <SegmentedControl options={STATS_RANGE_OPTIONS} value={range} onChange={setRange} label="Rango de fechas" />}
-          <Tabs tabs={TABS} value={tab} onChange={setTab} label="Sección de estadísticas" />
+          {tab !== 'informes' && <SegmentedControl options={STATS_RANGE_OPTIONS} value={range} onChange={setRange} label="Rango de fechas" touch />}
+          <SegmentedControl
+            options={TABS}
+            value={tab}
+            onChange={setTab}
+            label="Sección de estadísticas"
+            size="md"
+            semantics="tabs"
+            touch
+            className="max-w-full max-md:grid max-md:w-full max-md:grid-cols-3 max-md:[&>button]:justify-center"
+          />
         </div>
       </header>
 

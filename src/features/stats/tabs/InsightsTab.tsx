@@ -75,17 +75,20 @@ function InsightCard({
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center gap-2">
             <Badge tone={badge.tone}>{badge.label}</Badge>
-            {insight.severity === 'warn' && <TriangleAlert size={13} strokeWidth={1.75} className="text-warning" />}
+            {insight.severity === 'warn' && (
+              <TriangleAlert size={13} strokeWidth={1.75} className="text-warning" aria-hidden="true" />
+            )}
           </div>
-          <h3 className="text-sm font-semibold text-text">{insight.title}</h3>
-          <p className="mt-1 text-sm text-text-muted">{insight.body}</p>
+          <h3 className="text-ui font-semibold text-text">{insight.title}</h3>
+          <p className="mt-1 text-ui tabular-nums text-text-muted">{insight.body}</p>
         </div>
         <button
           onClick={onDismiss}
           title="Descartar — no volverá a aparecer"
-          className="shrink-0 rounded-md p-1 text-text-faint transition-colors hover:bg-surface-hover hover:text-text"
+          aria-label={`Descartar: ${insight.title}`}
+          className="flex size-11 shrink-0 items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-surface-hover hover:text-text md:size-7"
         >
-          <X size={15} strokeWidth={1.75} />
+          <X size={15} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
@@ -93,7 +96,8 @@ function InsightCard({
         <div className="mt-3">
           <button
             onClick={onToggle}
-            className="flex items-center gap-1 text-xs font-medium text-text-faint transition-colors hover:text-text"
+            aria-expanded={expanded}
+            className="flex min-h-11 items-center gap-1 text-xs font-medium text-text-muted transition-colors hover:text-text md:min-h-0"
           >
             <ChevronDown size={13} strokeWidth={2} className={cn('transition-transform', expanded && 'rotate-180')} />
             {expanded ? 'Ocultar evidencia' : 'Ver evidencia'}

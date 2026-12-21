@@ -42,7 +42,7 @@ export function RadialCompare({ items, height = 180, centerLabel }: RadialCompar
       </div>
       <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1">
         {items.map((item) => (
-          <div key={item.key} className="flex items-center gap-1.5 text-xs text-text-muted">
+          <div key={item.key} className="flex items-center gap-1.5 text-xs tabular-nums text-text-muted">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: item.color }} />
             {item.label} · {Math.round(item.value * 100)}%
           </div>

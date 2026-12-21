@@ -17,7 +17,7 @@ interface ChartTooltipProps {
 export function ChartTooltip({ active, label, payload, formatValue }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-card">
+    <div className="rounded-sm border border-border bg-surface px-3 py-2 text-xs tabular-nums shadow-dialog">
       {label != null && <p className="mb-1 font-medium text-text">{String(label)}</p>}
       <div className="space-y-0.5">
         {payload.map((entry, i) => (

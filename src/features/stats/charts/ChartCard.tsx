@@ -28,11 +28,11 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card className={cn('p-4', className)}>
+    <Card className={cn('min-w-0 p-4 [&_.recharts-text]:tabular-nums', className)}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-text">{title}</h3>
-          {subtitle && <p className="text-xs text-text-faint">{subtitle}</p>}
+          <h2 className="text-ui font-semibold text-text">{title}</h2>
+          {subtitle && <p className="text-xs tabular-nums text-text-muted">{subtitle}</p>}
         </div>
         {action}
       </div>
