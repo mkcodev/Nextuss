@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight, Compass, Download, FileJson, Printer, Sparkles, Trophy } from 'lucide-react'
+import { Compass, Download, FileJson, Printer, Sparkles, Trophy } from 'lucide-react'
+import { PeriodNav } from '../../planner/PeriodNav'
 import { useStatsData } from '../useStatsData'
 import { useInsights } from '../insights/useInsights'
 import { nextPeriodKey, periodDateRange, previousPeriodKey, formatPeriodLabel } from '../../../lib/periods'
@@ -26,9 +27,9 @@ function currentKeyFor(period: GoalPeriod): string {
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border p-3">
-      <p className="text-xs text-text-faint">{label}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-text">{value}</p>
+    <div className="rounded-md border border-border p-3">
+      <p className="text-xs text-text-muted">{label}</p>
+      <p className="mt-1 text-base font-semibold tabular-nums text-text">{value}</p>
     </div>
   )
 }
@@ -106,39 +107,27 @@ export function InformesTab() {
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <SegmentedControl options={PERIOD_TABS} value={period} onChange={changePeriod} label="Periodo del informe" size="md" />
-          <button
-            onClick={() => setPeriodKey((k) => previousPeriodKey(period, k))}
-            aria-label="Periodo anterior"
-            className="rounded-lg border border-border p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronLeft size={15} strokeWidth={1.75} />
-          </button>
-          <div className="min-w-[10rem] text-center">
-            <p className="text-sm font-semibold text-text">{periodLabel}</p>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-3 md:w-auto md:flex-1">
+          <SegmentedControl options={PERIOD_TABS} value={period} onChange={changePeriod} label="Periodo del informe" size="md" touch />
+          <div className="w-full sm:w-auto sm:min-w-64">
+            <PeriodNav
+              label={periodLabel}
+              prevLabel="Periodo anterior"
+              nextLabel="Periodo siguiente"
+              onPrev={() => setPeriodKey((k) => previousPeriodKey(period, k))}
+              onNext={() => setPeriodKey((k) => nextPeriodKey(period, k))}
+              onToday={isCurrent ? null : () => setPeriodKey(currentKeyFor(period))}
+            />
           </div>
-          <button
-            onClick={() => setPeriodKey((k) => nextPeriodKey(period, k))}
-            aria-label="Periodo siguiente"
-            className="rounded-lg border border-border p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronRight size={15} strokeWidth={1.75} />
-          </button>
-          {!isCurrent && (
-            <button onClick={() => setPeriodKey(currentKeyFor(period))} className="text-xs font-medium text-accent hover:underline">
-              Hoy
-            </button>
-          )}
         </div>
-        <Button variant="secondary" onClick={() => window.print()}>
+        <Button variant="secondary" className="max-md:h-11" onClick={() => window.print()}>
           <Printer size={14} strokeWidth={1.75} /> Imprimir informe
         </Button>
       </div>
 
       <div className="print-area space-y-5">
-        <Card className="p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-text-faint">
+        <Card className="p-4">
+          <p className="text-xs font-medium text-text-muted">
             Informe de {period === 'week' ? 'la semana' : 'el mes'}
           </p>
           <h2 className="mt-1 text-xl font-semibold text-text">{periodLabel}</h2>
@@ -151,9 +140,9 @@ export function InformesTab() {
           </div>
         </Card>
 
-        <Card className="p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text">
-            <Compass size={15} strokeWidth={1.75} /> Objetivos cumplidos{periodGoalsQuery && ` (${doneGoals.length}/${periodGoals.length})`}
+        <Card className="p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-ui font-semibold tabular-nums text-text">
+            <Compass size={15} strokeWidth={1.75} aria-hidden="true" /> Objetivos cumplidos{periodGoalsQuery && ` (${doneGoals.length}/${periodGoals.length})`}
           </h3>
           {periodGoalsQuery === undefined ? (
             <Skeleton className="h-5 w-2/3" />
@@ -171,12 +160,12 @@ export function InformesTab() {
             </ul>
           )}
           {period === 'week' && northStarStreak != null && northStarStreak > 0 && (
-            <p className="mt-3 text-xs text-text-faint">Racha North Star: {northStarStreak} semanas seguidas.</p>
+            <p className="mt-3 text-xs tabular-nums text-text-muted">Racha North Star: {northStarStreak} semanas seguidas.</p>
           )}
         </Card>
 
-        <Card className="p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text">
+        <Card className="p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-ui font-semibold tabular-nums text-text">
             <Trophy size={15} strokeWidth={1.75} /> Logros desbloqueados ({achievementRows.length})
           </h3>
           {achievementRows.length === 0 ? (
@@ -184,7 +173,7 @@ export function InformesTab() {
           ) : (
             <div className="flex flex-wrap gap-2">
               {achievementRows.map((a) => (
-                <div key={a.key} className="flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft px-2.5 py-1.5 text-xs text-text">
+                <div key={a.key} className="flex items-center gap-1.5 rounded-sm border border-accent/30 bg-accent-soft px-2.5 py-1.5 text-xs text-text">
                   <Icon name={a.def!.icon} size={14} strokeWidth={1.75} />
                   {a.def!.title}
                 </div>
@@ -194,8 +183,8 @@ export function InformesTab() {
         </Card>
 
         {insights.length > 0 && (
-          <Card className="p-5">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text">
+          <Card className="p-4">
+            <h3 className="mb-3 flex items-center gap-2 text-ui font-semibold tabular-nums text-text">
               <Sparkles size={15} strokeWidth={1.75} /> Insights del periodo
             </h3>
             <ul className="space-y-2">
@@ -210,36 +199,36 @@ export function InformesTab() {
         )}
 
         {period === 'week' && review && (
-          <Card className="p-5">
-            <h3 className="mb-2 text-sm font-semibold text-text">Revisión semanal</h3>
+          <Card className="p-4">
+            <h3 className="mb-2 text-ui font-semibold tabular-nums text-text">Revisión semanal</h3>
             <p className="text-sm text-text-muted">{review.answers.reflection || 'Sin reflexión registrada.'}</p>
           </Card>
         )}
       </div>
 
-      <Card className="no-print p-5">
-        <h3 className="mb-1 text-sm font-semibold text-text">Exportar datos del periodo</h3>
+      <Card className="no-print p-4">
+        <h3 className="mb-1 text-ui font-semibold tabular-nums text-text">Exportar datos del periodo</h3>
         <p className="mb-3 text-xs text-text-faint">CSV por entidad, o todo junto en un único JSON.</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => exportEntity('habitos', data.habits as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('habitos', data.habits as never)}>
             <Download size={13} strokeWidth={1.75} /> Hábitos
           </Button>
-          <Button variant="secondary" onClick={() => exportEntity('logs-habitos', data.habitLogs as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('logs-habitos', data.habitLogs as never)}>
             <Download size={13} strokeWidth={1.75} /> Logs de hábitos
           </Button>
-          <Button variant="secondary" onClick={() => exportEntity('tareas', data.tasksCompleted as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('tareas', data.tasksCompleted as never)}>
             <Download size={13} strokeWidth={1.75} /> Tareas
           </Button>
-          <Button variant="secondary" onClick={() => exportEntity('check-ins', data.checkins as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('check-ins', data.checkins as never)}>
             <Download size={13} strokeWidth={1.75} /> Check-ins
           </Button>
-          <Button variant="secondary" onClick={() => exportEntity('foco', data.focusSessions as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('foco', data.focusSessions as never)}>
             <Download size={13} strokeWidth={1.75} /> Sesiones de foco
           </Button>
-          <Button variant="secondary" onClick={() => exportEntity('objetivos', periodGoals as never)}>
+          <Button variant="secondary" className="max-md:h-11" onClick={() => exportEntity('objetivos', periodGoals as never)}>
             <Download size={13} strokeWidth={1.75} /> Objetivos
           </Button>
-          <Button variant="secondary" onClick={exportPeriodJson}>
+          <Button variant="secondary" className="max-md:h-11" onClick={exportPeriodJson}>
             <FileJson size={13} strokeWidth={1.75} /> Todo (JSON)
           </Button>
         </div>
@@ -247,7 +236,7 @@ export function InformesTab() {
 
       <p className="no-print text-xs text-text-faint">
         ¿Backup completo de la base de datos o restaurar desde un archivo? Eso vive en{' '}
-        <Link to="/ajustes" className="text-accent hover:underline">
+        <Link to="/ajustes" className="text-accent-text hover:underline">
           Ajustes → Datos
         </Link>
         .

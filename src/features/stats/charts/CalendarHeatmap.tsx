@@ -3,10 +3,9 @@
 // contenido SVG válido dentro de un <svg> — en su lugar replica el mismo patrón portal+fixed a mano.
 import { addDays, differenceInCalendarDays, format, getISOWeek } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { dateKey, parseDateKey, WEEKDAY_LABELS_ES } from '../../../lib/dates'
-import { cn } from '../../../lib/cn'
 
 interface CalendarHeatmapProps {
   from: string
@@ -45,6 +44,23 @@ export function CalendarHeatmap({
   formatTooltip,
 }: CalendarHeatmapProps) {
   const [hover, setHover] = useState<{ date: string; x: number; y: number } | null>(null)
+
+  // Un solo punto de tabulación para toda la rejilla: las flechas mueven el día (±1 vertical, ±7 horizontal).
+  const [focusDate, setFocusDate] = useState<string | null>(null)
+  const buttonsRef = useRef(new Map<string, HTMLButtonElement>())
+  const tabDate = focusDate != null && focusDate >= from && focusDate <= to ? focusDate : to
+  const describe = (date: string) => (formatTooltip ? formatTooltip(date, values[date]) : date)
+  const showTooltip = (date: string, el: Element) => {
+    const rect = el.getBoundingClientRect()
+    setHover({ date, x: rect.left + rect.width / 2, y: rect.top })
+  }
+  const onCellKeyDown = (e: KeyboardEvent, date: string) => {
+    const delta = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key]
+    if (delta === undefined) return
+    e.preventDefault()
+    const next = dateKey(addDays(parseDateKey(date), delta))
+    buttonsRef.current.get(next)?.focus()
+  }
 
   const { cells, cols, gridWidth } = useMemo(() => {
     const fromDate = parseDateKey(from)
@@ -85,11 +101,14 @@ export function CalendarHeatmap({
 
   return (
     <div className="overflow-x-auto">
+      <div className="relative w-max">
       <svg
         width={gridWidth + LABEL_GUTTER}
         height={height}
-        role="img"
-        aria-label="Mapa de calor de actividad diaria, con meses y número de semana ISO"
+        className="block tabular-nums"
+        {...(onDayClick
+          ? { 'aria-hidden': true }
+          : { role: 'img', 'aria-label': 'Mapa de calor de actividad diaria, con meses y número de semana ISO' })}
       >
         {WEEKDAY_LABELS_ES.map((label, row) =>
           row % 2 === 1 ? (
@@ -156,27 +175,58 @@ export function CalendarHeatmap({
                   height={cellSize}
                   rx={3}
                   fill={levelColor(values[cell.date])}
-                  className={cn(onDayClick && 'cursor-pointer')}
-                  onMouseEnter={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    setHover({ date: cell.date, x: rect.left + rect.width / 2, y: rect.top })
-                  }}
+                  onMouseEnter={(e) => showTooltip(cell.date, e.currentTarget)}
                   onMouseLeave={() => setHover(null)}
-                  onClick={onDayClick ? () => onDayClick(cell.date) : undefined}
                 />
               )
             })}
         </g>
       </svg>
 
+      {onDayClick && (
+        <div role="group" aria-label="Actividad por día. Flechas para moverse entre días.">
+          {cells
+            .filter((c) => c.inRange)
+            .map((cell) => (
+              <button
+                key={cell.date}
+                ref={(el) => {
+                  if (el) buttonsRef.current.set(cell.date, el)
+                  else buttonsRef.current.delete(cell.date)
+                }}
+                type="button"
+                aria-label={describe(cell.date)}
+                tabIndex={cell.date === tabDate ? 0 : -1}
+                className="absolute cursor-pointer rounded-[3px]"
+                style={{
+                  left: LABEL_GUTTER + cols[cell.col].x,
+                  top: headerHeight + cell.row * (cellSize + CELL_GAP),
+                  width: cellSize,
+                  height: cellSize,
+                }}
+                onClick={() => onDayClick(cell.date)}
+                onKeyDown={(e) => onCellKeyDown(e, cell.date)}
+                onMouseEnter={(e) => showTooltip(cell.date, e.currentTarget)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={(e) => {
+                  setFocusDate(cell.date)
+                  showTooltip(cell.date, e.currentTarget)
+                }}
+                onBlur={() => setHover(null)}
+              />
+            ))}
+        </div>
+      )}
+      </div>
+
       {hover &&
         createPortal(
           <div
             role="tooltip"
             style={{ top: hover.y - 8, left: hover.x }}
-            className="pointer-events-none fixed z-tooltip -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-text shadow-card"
+            className="pointer-events-none fixed z-tooltip -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-sm border border-border bg-surface px-2.5 py-1.5 text-xs tabular-nums text-text shadow-dialog"
           >
-            {formatTooltip ? formatTooltip(hover.date, values[hover.date]) : hover.date}
+            {describe(hover.date)}
           </div>,
           document.body,
         )}

@@ -33,23 +33,25 @@ export function DismissedInsightsSettings() {
 
   return (
     <div className="py-2.5">
-      <p className="mb-2 text-xs text-text-faint">Restaura uno para que vuelva a aparecer cuando se cumpla.</p>
-      {dismissed != null && dismissed.length === 0 && <EmptyState icon={Lightbulb} title="No has descartado ningún insight" />}
+      <p className="mb-2 text-xs text-text-muted">Restaura uno para que vuelva a aparecer cuando se cumpla.</p>
+      {dismissed != null && dismissed.length === 0 && (
+        <EmptyState icon={Lightbulb} title="No has descartado ningún insight" />
+      )}
       {dismissed != null && dismissed.length > 0 && (
         <ul className="space-y-1.5">
           {dismissed.map((d) => (
             <li
               key={d.id}
-              className="flex items-center gap-2 rounded-md border border-border bg-bg-soft px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-md border border-border bg-bg-soft px-3 py-1 text-ui md:py-2"
             >
               <span className="min-w-0 flex-1 truncate text-text">{INSIGHT_LABELS[d.key] ?? d.key}</span>
-              <span className="shrink-0 text-xs text-text-muted">
+              <span className="shrink-0 text-xs tabular-nums text-text-muted">
                 {new Date(d.dismissedAt).toLocaleDateString('es')}
               </span>
               <button
                 type="button"
                 onClick={() => db.insightFeedback.delete(d.id!)}
-                className="flex shrink-0 items-center gap-1 text-xs font-medium text-accent hover:underline"
+                className="flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-accent-text hover:underline md:min-h-0"
               >
                 <Undo2 size={12} strokeWidth={2} /> Restaurar
               </button>

@@ -157,7 +157,7 @@ export function TiempoTab({ range }: TiempoTabProps) {
       </div>
 
       {data.estimateAccuracy.biasLabel && (
-        <p className="text-sm text-text-muted">{data.estimateAccuracy.biasLabel}</p>
+        <p className="text-ui tabular-nums text-text-muted">{data.estimateAccuracy.biasLabel}</p>
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -227,7 +227,7 @@ export function TiempoTab({ range }: TiempoTabProps) {
       </div>
 
       <ChartCard title="Deriva del plan" subtitle="Tareas completadas que se reprogramaron al menos una vez">
-        <p className="text-2xl font-semibold tabular-nums text-text">{Math.round(driftRatio * 100)}%</p>
+        <p className="text-xl font-semibold tabular-nums text-text">{Math.round(driftRatio * 100)}%</p>
       </ChartCard>
     </div>
   )
