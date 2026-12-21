@@ -10,7 +10,7 @@ export function TimeBreakdown({ buckets, emptyText }: { buckets: TimeBucket[]; e
   return (
     <ul className="space-y-2.5">
       {buckets.map((b) => (
-        <li key={b.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+        <li key={b.key} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_auto] items-center gap-3 text-ui sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto]">
           <span className="flex min-w-0 items-center gap-1.5">
             {b.color && <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: b.color }} />}
             <span className="truncate text-text" title={b.label}>

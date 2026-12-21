@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router-dom'
+import { format } from 'date-fns'
+import { es } from 'date-fns/locale'
 import { CalendarCheck, CheckCircle2, Compass, Flame, ListChecks, Timer, Zap } from 'lucide-react'
 import { useStatsData } from '../useStatsData'
 import type { StatsRange } from '../range'
 import { ChartCard, CalendarHeatmap, LineTrend, BarSeries, StatTile } from '../charts'
 import { getNorthStarStreak, listGoalsForPeriod } from '../../../db/repositories/goals'
-import { weekKey, monthKey } from '../../../lib/dates'
+import { weekKey, monthKey, parseDateKey } from '../../../lib/dates'
 import { formatMinutes } from '../format'
 import type { KpiDelta } from '../aggregate'
 import type { Goal } from '../../../db/types'
@@ -143,7 +145,9 @@ export function ResumenTab({ range }: ResumenTabProps) {
           to={yearData.range.to}
           values={heatmapValues}
           onDayClick={() => navigate('/planificacion')}
-          formatTooltip={(date, value) => `${date} · ${value ? Math.round(value * 100) : 0}%`}
+          formatTooltip={(date, value) =>
+            `${format(parseDateKey(date), "d 'de' MMMM yyyy", { locale: es })} · ${value ? Math.round(value * 100) : 0}%`
+          }
         />
       </ChartCard>
 
@@ -171,27 +175,27 @@ export function ResumenTab({ range }: ResumenTabProps) {
 
       <ChartCard title="Objetivos" subtitle="Periodo actual">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <Compass size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
+          <div className="flex items-center gap-3 rounded-md border border-border p-3">
+            <Compass size={18} strokeWidth={1.75} className="shrink-0 text-accent-text" aria-hidden="true" />
             <div>
-              <p className="text-xs text-text-faint">Racha North Star</p>
-              <p className="text-lg font-semibold text-text">{northStarStreak === undefined ? '—' : `${northStarStreak} periodos`}</p>
+              <p className="text-xs text-text-muted">Racha North Star</p>
+              <p className="text-base font-semibold tabular-nums text-text">{northStarStreak === undefined ? '—' : `${northStarStreak} periodos`}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <CheckCircle2 size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
+          <div className="flex items-center gap-3 rounded-md border border-border p-3">
+            <CheckCircle2 size={18} strokeWidth={1.75} className="shrink-0 text-accent-text" aria-hidden="true" />
             <div>
-              <p className="text-xs text-text-faint">Objetivos de la semana</p>
-              <p className="text-lg font-semibold text-text">
+              <p className="text-xs text-text-muted">Objetivos de la semana</p>
+              <p className="text-base font-semibold tabular-nums text-text">
                 {formatGoalCount(thisWeekGoals)}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <CheckCircle2 size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
+          <div className="flex items-center gap-3 rounded-md border border-border p-3">
+            <CheckCircle2 size={18} strokeWidth={1.75} className="shrink-0 text-accent-text" aria-hidden="true" />
             <div>
-              <p className="text-xs text-text-faint">Objetivos del mes</p>
-              <p className="text-lg font-semibold text-text">
+              <p className="text-xs text-text-muted">Objetivos del mes</p>
+              <p className="text-base font-semibold tabular-nums text-text">
                 {formatGoalCount(thisMonthGoals)}
               </p>
             </div>

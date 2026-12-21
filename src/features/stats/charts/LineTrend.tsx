@@ -22,7 +22,7 @@ export function LineTrend({ data, xKey, series, height = 220, formatValue, marke
   const theme = useChartTheme()
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+      <LineChart data={data} margin={{ top: 4, right: markers.length > 0 ? 36 : 8, left: 0, bottom: 0 }}>
         <CartesianGrid stroke={theme.grid} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey={xKey} stroke={theme.textFaint} fontSize={11} tickLine={false} axisLine={false} />
         <YAxis stroke={theme.textFaint} fontSize={11} tickLine={false} axisLine={false} width={40} />

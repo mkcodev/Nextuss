@@ -29,27 +29,28 @@ export function StatTile({
   const DirIcon = direction === 'up' ? ArrowUp : direction === 'down' ? ArrowDown : Minus
 
   return (
-    <Card className="relative overflow-hidden p-4">
+    <Card className="relative min-w-0 overflow-hidden p-3">
       {sparkline && sparkline.length > 1 && (
         <div className="pointer-events-none absolute inset-x-4 bottom-3 opacity-40">
           <Sparkline values={sparkline} width={140} height={28} />
         </div>
       )}
       <div className="relative">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-text-faint">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
           {icon}
           {label}
         </div>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-text">{value}</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums text-text">{value}</p>
         {deltaLabel && (
           <div
             className={cn(
-              'mt-1 flex items-center gap-1 text-xs font-medium',
-              isGood == null ? 'text-text-faint' : isGood ? 'text-success' : 'text-danger',
+              'mt-1 flex items-center gap-1 text-xs font-medium tabular-nums',
+              isGood == null ? 'text-text-muted' : isGood ? 'text-success' : 'text-danger',
             )}
           >
-            <DirIcon size={12} strokeWidth={2} />
+            <DirIcon size={12} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             {deltaLabel}
+            {isGood != null && <span className="sr-only">{isGood ? '(mejora)' : '(empeora)'}</span>}
           </div>
         )}
       </div>
