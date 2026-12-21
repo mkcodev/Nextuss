@@ -9,26 +9,27 @@ export function AttributePortfolio({ goals, attributes }: { goals: Goal[]; attri
   return (
     <Card className="p-4">
       <p className="mb-2 text-xs font-semibold text-text-muted">Áreas activas</p>
-      <div className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-2">
         {attributes
           .filter((a) => activeIds.has(a.id!))
           .map((a) => {
             const attrGoals = goals.filter((g) => g.attributeId === a.id)
             const done = attrGoals.filter((g) => g.done).length
             return (
-              <span
+              <li
                 key={a.id}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs"
+                title={`${a.name}: ${done} de ${attrGoals.length} cumplidos`}
               >
-                <Icon name={a.icon} size={12} style={{ color: a.color }} />
+                <Icon name={a.icon} size={12} style={{ color: a.color }} aria-hidden="true" />
                 <span className="text-text">{a.name}</span>
-                <span className="tabular-nums text-text-faint">
+                <span className="tabular-nums text-text-muted">
                   {done}/{attrGoals.length}
                 </span>
-              </span>
+              </li>
             )
           })}
-      </div>
+      </ul>
     </Card>
   )
 }

@@ -10,7 +10,8 @@ export async function toggleGoalDoneWithFeedback(id: number, title: string) {
   if (result.done) {
     push({
       title: '¡Objetivo cumplido!',
-      description: `"${title}" — +${result.xpDelta} XP`,
+      // Sin XP (gamification apagado) no hay aviso de XP.
+      description: result.xpDelta > 0 ? `"${title}" — +${result.xpDelta} XP` : `"${title}"`,
       icon: 'trophy',
       variant: 'celebrate',
     })

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown, ChevronRight, History, Pencil, Plus, Sparkles, Star, Trash2, Unlink } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Clock, History, Pencil, Plus, Sparkles, Star, Trash2, Unlink } from 'lucide-react'
 import { db } from '../../db/schema'
 import { cn } from '../../lib/cn'
 import { Card, Icon, RingProgress } from '../../design/primitives'
@@ -91,12 +91,19 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
   }
 
   return (
-    <Card className={cn('p-4', goal.isPriority && 'border-accent/40', nested && 'p-3')}>
+    <Card className={cn('relative overflow-hidden p-4', goal.isPriority && 'border-accent/40', nested && 'p-3')}>
+      {/* El color del área es un dato de la persona: filete de 2 px, nunca superficie (DESIGN.md). */}
+      {attribute && (
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5" style={{ backgroundColor: attribute.color }} />
+      )}
       <div className="flex items-start gap-3">
         <button
           onClick={() => toggleGoalDoneWithFeedback(goal.id!, goal.title)}
-          className="shrink-0"
-          title={goal.done ? 'Marcar como pendiente' : 'Marcar como completado'}
+          type="button"
+          className="-m-1 shrink-0 p-1 max-md:-m-1.5 max-md:p-2.5"
+          aria-pressed={goal.done}
+          aria-label={`${goal.done ? 'Marcar como pendiente' : 'Marcar como cumplido'}: ${goal.title}`}
+          title={goal.done ? 'Marcar como pendiente' : 'Marcar como cumplido'}
         >
           <RingProgress
             value={goal.done ? 1 : progress.ratio}
@@ -121,12 +128,25 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
             </span>
             {goal.carriedFromGoalId != null && (
               <span title="Arrastrado desde la revisión semanal">
-                <History size={12} className="text-text-faint" />
+                <History size={12} className="text-text-muted" aria-label="Arrastrado desde la revisión semanal" />
+              </span>
+            )}
+            {goal.done && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-text">
+                <Icon name="trophy" size={12} aria-hidden="true" /> Cumplido
+              </span>
+            )}
+            {goal.isPriority && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-text">
+                <Star size={12} fill="currentColor" aria-hidden="true" /> Principal
               </span>
             )}
             {atRisk && (
-              <span className="text-xs text-text-muted" title="Va más lento que el tiempo que ha pasado del periodo">
-                · va con retraso
+              <span
+                className="inline-flex items-center gap-1 text-xs text-text-muted"
+                title="Va más lento que el tiempo que ha pasado del periodo"
+              >
+                <Clock size={12} aria-hidden="true" /> Va con retraso
               </span>
             )}
           </div>
@@ -160,7 +180,7 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
             aria-pressed={!!goal.isPriority}
             aria-label={goal.isPriority ? 'Quitar como objetivo principal' : 'Marcar como objetivo principal'}
             title={goal.isPriority ? 'Quitar como objetivo principal' : 'Marcar como objetivo principal'}
-            className={cn('rounded-sm p-1.5', goal.isPriority ? 'text-accent' : 'text-text-muted hover:text-text')}
+            className={cn('rounded-sm p-1.5 max-md:p-3', goal.isPriority ? 'text-accent-text' : 'text-text-muted hover:text-text')}
           >
             <Star size={15} fill={goal.isPriority ? 'currentColor' : 'none'} />
           </button>
@@ -169,7 +189,7 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
             onClick={() => setExpanded((e) => !e)}
             aria-expanded={expanded}
             aria-label={expanded ? `Plegar "${goal.title}"` : `Desplegar "${goal.title}"`}
-            className="rounded-sm p-1.5 text-text-muted hover:text-text"
+            className="rounded-sm p-1.5 text-text-muted hover:text-text max-md:p-3"
           >
             {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
           </button>
@@ -200,11 +220,18 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
                         aria-checked={t.status === 'done'}
                         aria-label={t.title}
                         onClick={() => toggleTaskDoneWithFeedback(t.id!, t.title)}
-                        className={cn(
-                          'flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border',
-                          t.status === 'done' ? 'border-accent bg-accent' : 'border-text-faint',
-                        )}
-                      />
+                        className="-m-2 grid shrink-0 place-items-center p-2 max-md:-m-3.5 max-md:p-3.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'grid size-4 place-items-center rounded-full border',
+                            t.status === 'done' ? 'border-accent bg-accent text-on-accent' : 'border-text-faint',
+                          )}
+                        >
+                          {t.status === 'done' && <Check size={10} strokeWidth={3} />}
+                        </span>
+                      </button>
                       <span className={cn('min-w-0 flex-1 truncate', t.status === 'done' && 'text-text-faint line-through')}>
                         {t.title}
                       </span>
@@ -213,7 +240,7 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
                         onClick={() => unlinkTaskFromGoal(goal.id!, t.id!)}
                         aria-label={`Desvincular "${t.title}" del objetivo`}
                         title="Desvincular (la tarea no se borra)"
-                        className="shrink-0 rounded-sm p-1 text-text-muted hover:text-text"
+                        className="shrink-0 rounded-sm p-1 text-text-muted hover:text-text max-md:p-3"
                       >
                         <Unlink size={13} />
                       </button>
@@ -231,13 +258,13 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
               aria-label={`Añadir tarea vinculada a "${goal.title}"`}
               placeholder="Añadir tarea vinculada…"
               autoComplete="off"
-              className="h-7 flex-1 rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-muted focus:border-accent"
+              className="h-7 flex-1 rounded-sm max-md:h-11 border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-muted focus:border-accent"
             />
             <button
               type="button"
               onClick={handleAddTask}
               aria-label="Añadir tarea"
-              className="grid size-7 place-items-center rounded-sm border border-border text-text-muted hover:bg-surface-hover hover:text-text"
+              className="grid size-7 place-items-center rounded-sm max-md:size-11 border border-border text-text-muted hover:bg-surface-hover hover:text-text"
             >
               <Plus size={13} />
             </button>
@@ -246,24 +273,24 @@ export function GoalCard({ goal, attributes, nested = false }: GoalCardProps) {
           <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
             <button
               onClick={() => openEdit(goal)}
-              className="flex items-center gap-1 font-medium text-text-muted hover:text-text"
+              className="flex items-center gap-1 font-medium text-text-muted hover:text-text max-md:min-h-11"
             >
               <Pencil size={12} /> Editar
             </button>
             {aiAvailable && !goal.done && (
-              <button onClick={proposeTasks} className="flex items-center gap-1 font-medium text-accent hover:underline">
+              <button onClick={proposeTasks} className="flex items-center gap-1 font-medium text-accent-text hover:underline max-md:min-h-11">
                 <Sparkles size={12} strokeWidth={1.75} /> Proponer tareas
               </button>
             )}
             {!nested && goal.period === 'month' && (
               <button
                 onClick={handleAddSubGoal}
-                className="flex items-center gap-1 font-medium text-text-muted hover:text-text"
+                className="flex items-center gap-1 font-medium text-text-muted hover:text-text max-md:min-h-11"
               >
                 <Plus size={12} /> Objetivo de semana
               </button>
             )}
-            <button onClick={handleDelete} className="flex items-center gap-1 font-medium text-danger/80 hover:text-danger">
+            <button onClick={handleDelete} className="flex items-center gap-1 font-medium text-danger hover:underline max-md:min-h-11">
               <Trash2 size={12} /> Eliminar
             </button>
           </div>

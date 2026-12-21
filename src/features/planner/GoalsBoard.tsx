@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react'
+import { ClipboardCheck } from 'lucide-react'
 import { Button, Checkbox } from '../../design/primitives'
 import { monthKey, weekKey } from '../../lib/dates'
 import { listGoalsForPeriod } from '../../db/repositories/goals'
 import { listAttributes } from '../../db/repositories/gamification'
+import { PeriodNav } from './PeriodNav'
 import { GoalSection } from './GoalSection'
 import { NorthStarCallout } from './NorthStarCallout'
 import { AttributePortfolio } from './AttributePortfolio'
@@ -33,35 +34,16 @@ export function GoalsBoard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setWeekCursor((k) => previousPeriodKey('week', k))}
-            aria-label="Semana anterior"
-            className="rounded-sm border border-border p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronLeft size={15} />
-          </button>
-          <div className="min-w-[9rem] text-center">
-            <p className="text-sm font-semibold text-text">{monthLabel}</p>
-            <p className="text-xs text-text-muted">{formatPeriodLabel('week', weekCursor)}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setWeekCursor((k) => nextPeriodKey('week', k))}
-            aria-label="Semana siguiente"
-            className="rounded-sm border border-border p-1.5 text-text-muted hover:bg-surface-hover hover:text-text"
-          >
-            <ChevronRight size={15} />
-          </button>
-          {weekCursor !== weekKey() && (
-            <button
-              onClick={() => setWeekCursor(weekKey())}
-              className="ml-1 text-xs font-medium text-accent hover:underline"
-            >
-              Semana actual
-            </button>
-          )}
+        <div className="min-w-[14rem] flex-1 sm:flex-none">
+          <p className="text-ui font-semibold text-text">{monthLabel}</p>
+          <PeriodNav
+            label={formatPeriodLabel('week', weekCursor)}
+            prevLabel="Semana anterior"
+            nextLabel="Semana siguiente"
+            onPrev={() => setWeekCursor((k) => previousPeriodKey('week', k))}
+            onNext={() => setWeekCursor((k) => nextPeriodKey('week', k))}
+            onToday={weekCursor !== weekKey() ? () => setWeekCursor(weekKey()) : null}
+          />
         </div>
 
         <div className="flex items-center gap-2">
@@ -71,7 +53,7 @@ export function GoalsBoard() {
             label="Mostrar completados"
             className="text-xs text-text-muted"
           />
-          <Button variant="secondary" onClick={() => openReview(weekKey())} className="text-xs">
+          <Button variant="secondary" onClick={() => openReview(weekKey())} className="text-xs max-md:h-11">
             <ClipboardCheck size={14} /> Revisión semanal
           </Button>
         </div>
