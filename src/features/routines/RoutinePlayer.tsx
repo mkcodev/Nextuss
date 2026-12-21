@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { useStage } from '../../app/stage/stageStore'
+import { motionFor, PRESET } from '../../design/motion'
 import { format } from 'date-fns'
 import { Check, CircleCheckBig, Minimize2, Pause, Play, Plus, SkipForward, Volume2, VolumeX, X } from 'lucide-react'
 import { Button, Icon, IconButton, Kbd, ProgressBar, RingProgress, SegmentedControl } from '../../design/primitives'
@@ -73,7 +74,6 @@ function PlayerPanel() {
   const stepStyle: RoutineStepStyle = readSetting(settings, 'routineStepStyle')
   const soundOn = readSetting(settings, 'routineSoundEnabled')
   const now = useNow()
-  const reduceMotion = useReducedMotion()
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const primaryRef = useRef<HTMLButtonElement>(null)
@@ -193,21 +193,19 @@ function PlayerPanel() {
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
-      className="fixed inset-0 z-dialog flex flex-col overflow-y-auto bg-bg outline-none"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.18 }}
+      className="fixed inset-0 z-dialog flex flex-col overflow-y-auto overscroll-contain bg-bg outline-none"
+      {...PRESET.scrim}
     >
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-6">
         {/* Cabecera: qué rutina, en qué paso, vista, sonido, minimizar, salir. */}
         <header className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid size-8 shrink-0 place-items-center rounded-md border"
-            style={{ backgroundColor: `${s.color}14`, borderColor: `${s.color}33`, color: s.color }}
+            className="relative grid size-8 shrink-0 place-items-center rounded-md border border-border bg-bg-soft text-text-muted"
           >
             <Icon name={s.icon} size={16} strokeWidth={1.75} />
+            {/* El color de la rutina es un dato de la persona: punto, nunca superficie (DESIGN.md). */}
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full" style={{ backgroundColor: s.color }} />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="truncate text-sm font-semibold text-text">
@@ -220,18 +218,18 @@ function PlayerPanel() {
           </div>
           {!s.finished && (
             <div className="hidden sm:block">
-              <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} label="Vista del reproductor" />
+              <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} label="Vista del reproductor" touch />
             </div>
           )}
-          <IconButton label={soundOn ? 'Silenciar cambio de paso' : 'Activar sonido al cambiar de paso'} onClick={toggleSound}>
+          <IconButton className="max-md:size-11" label={soundOn ? 'Silenciar cambio de paso' : 'Activar sonido al cambiar de paso'} onClick={toggleSound}>
             {soundOn ? <Volume2 size={16} strokeWidth={1.75} /> : <VolumeX size={16} strokeWidth={1.75} />}
           </IconButton>
           {!s.finished && (
-            <IconButton label="Minimizar (M)" onClick={minimize}>
+            <IconButton className="max-md:size-11" label="Minimizar (M)" onClick={minimize}>
               <Minimize2 size={16} strokeWidth={1.75} />
             </IconButton>
           )}
-          <IconButton label="Salir (Esc)" onClick={requestExit}>
+          <IconButton className="max-md:size-11" label="Salir (Esc)" onClick={requestExit}>
             <X size={17} strokeWidth={1.75} />
           </IconButton>
         </header>
@@ -252,7 +250,7 @@ function PlayerPanel() {
 
         {!s.finished && (
           <div className="mt-4 self-center sm:hidden">
-            <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} label="Vista del reproductor" />
+            <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={setView} label="Vista del reproductor" touch />
           </div>
         )}
 
@@ -270,30 +268,30 @@ function PlayerPanel() {
         {confirmingExit ? (
           <div role="alert" className="flex flex-wrap items-center justify-center gap-3 rounded-md border border-border bg-surface px-4 py-3">
             <p className="text-sm text-text">¿Salir de la rutina? Se guarda lo que llevas hecho.</p>
-            <Button ref={primaryRef} variant="secondary" onClick={() => setConfirmingExit(false)}>
+            <Button ref={primaryRef} variant="secondary" className="max-md:h-11" onClick={() => setConfirmingExit(false)}>
               Seguir
             </Button>
-            <Button variant="danger" onClick={() => void exitRoutine()}>
+            <Button variant="danger" className="max-md:h-11" onClick={() => void exitRoutine()}>
               Salir
             </Button>
           </div>
         ) : s.finished ? (
           <div className="flex justify-center">
-            <Button ref={primaryRef} onClick={() => void exitRoutine()} className="h-10 px-6">
+            <Button ref={primaryRef} onClick={() => void exitRoutine()} className="h-11 px-6 md:h-10">
               Cerrar
             </Button>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <Button variant="secondary" onClick={togglePause} className="h-10 min-w-28">
+              <Button variant="secondary" onClick={togglePause} className="h-11 min-w-28 md:h-10">
                 {s.running ? <Pause size={15} strokeWidth={2} /> : <Play size={15} strokeWidth={2} />}
                 {s.running ? 'Pausa' : 'Seguir'}
               </Button>
-              <Button variant="secondary" onClick={() => s.addMinute()} className="h-10">
+              <Button variant="secondary" onClick={() => s.addMinute()} className="h-11 md:h-10">
                 <Plus size={15} strokeWidth={2} /> 1 min
               </Button>
-              <Button variant="ghost" onClick={() => void advanceStep(false)} className="h-10">
+              <Button variant="ghost" onClick={() => void advanceStep(false)} className="h-11 md:h-10">
                 <SkipForward size={15} strokeWidth={2} /> Saltar
               </Button>
               <Button onClick={() => void advanceStep(true)} className="h-11 w-full px-5 sm:h-10 sm:w-auto sm:min-w-32">
@@ -301,12 +299,12 @@ function PlayerPanel() {
               </Button>
             </div>
             {step?.kind && step.kind !== 'simple' ? (
-              <p className="hidden items-center gap-3 text-xs text-text-faint sm:flex" aria-hidden="true">
+              <p className="hidden items-center gap-3 text-xs text-text-muted sm:flex" aria-hidden="true">
                 <span><Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> hecho</span>
                 <span>escribiendo, el resto de atajos se desactiva</span>
               </p>
             ) : (
-              <p className="hidden items-center gap-3 text-xs text-text-faint sm:flex" aria-hidden="true">
+              <p className="hidden items-center gap-3 text-xs text-text-muted sm:flex" aria-hidden="true">
                 <span><Kbd>Espacio</Kbd> pausa</span>
                 <span><Kbd>Enter</Kbd> hecho</span>
                 <span><Kbd>S</Kbd> saltar</span>
@@ -353,7 +351,7 @@ function StepView({
         // verificando en Chrome). `key={s.index}` fuerza un remount limpio en cada paso.
         <div className="flex w-full flex-col items-center">
           <div className="self-end">
-            <SegmentedControl options={STEP_STYLE_OPTIONS} value={stepStyle} onChange={setStepStyle} label="Estilo del paso" />
+            <SegmentedControl options={STEP_STYLE_OPTIONS} value={stepStyle} onChange={setStepStyle} label="Estilo del paso" touch />
           </div>
           <RingProgress value={planned > 0 ? elapsed / planned : 0} size={64} strokeWidth={5} className="mt-2">
             <span className={cn('text-xs font-semibold tabular-nums text-text', !s.running && 'text-text-muted')}>
@@ -374,10 +372,10 @@ function StepView({
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={s.index}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0.1 : 0.22, ease: [0.25, 1, 0.5, 1] }}
+            initial={reduceMotion ? { opacity: 0 } : PRESET.step.initial}
+            animate={PRESET.step.animate}
+            exit={reduceMotion ? { opacity: 0, transition: PRESET.step.exit.transition } : PRESET.step.exit}
+            transition={motionFor(reduceMotion, PRESET.step.transition)}
             className="flex w-full flex-col items-center"
           >
             <p className="text-xs font-medium tracking-wide text-text-muted uppercase">Ahora</p>
@@ -444,7 +442,6 @@ function TimelineRow({ step, index, now }: { step: TimelineStep; index: number; 
       className={cn(
         'grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-md border px-3 py-2.5 transition-colors',
         current ? 'border-accent bg-accent-soft' : 'border-border bg-surface',
-        done && 'opacity-55',
       )}
     >
       <span className={cn('text-xs tabular-nums', current ? 'font-semibold text-accent' : 'text-text-muted')}>
@@ -452,7 +449,7 @@ function TimelineRow({ step, index, now }: { step: TimelineStep; index: number; 
         {clock(step.startAt)}
       </span>
       <div className="min-w-0">
-        <p className={cn('flex items-center gap-1.5 truncate text-sm', current ? 'font-semibold text-text' : 'text-text', done && 'line-through decoration-text-faint')}>
+        <p className={cn('flex items-center gap-1.5 truncate text-sm', current ? 'font-semibold text-text' : 'text-text', done && 'text-text-muted line-through decoration-text-faint')}>
           {done && <Check size={13} strokeWidth={2.25} className="shrink-0 text-success" aria-label="Hecho" />}
           {ROUTINE_STEP_KIND_ICONS[step.kind] && (
             <Icon name={ROUTINE_STEP_KIND_ICONS[step.kind]!} size={12} strokeWidth={1.75} className="shrink-0 text-text-faint" aria-hidden="true" />
@@ -477,9 +474,9 @@ function FinishedView() {
   const skipped = s.steps.length - s.completedSteps
   return (
     <m.div
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.28, ease: [0.25, 1, 0.5, 1] }}
+      initial={reduceMotion ? { opacity: 0 } : PRESET.dialog.initial}
+      animate={PRESET.dialog.animate}
+      transition={motionFor(reduceMotion, PRESET.dialog.transition)}
       className="flex flex-col items-center text-center"
     >
       <CircleCheckBig size={56} strokeWidth={1.5} className="text-success" aria-hidden="true" />

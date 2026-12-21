@@ -87,6 +87,13 @@ export const PRESET = {
     exit: { y: '100%', transition: { duration: DUR.base, ease: EASE.exit } },
     transition: SPRING.ui,
   },
+  /** Reproductor de rutinas: el paso nuevo sube y el anterior se va hacia arriba. */
+  step: {
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -8, transition: { duration: DUR.fast, ease: EASE.exit } },
+    transition: SPRING.ui,
+  },
   /** Deslizar para completar (`TaskRow`): la fila sigue al dedo y vuelve con el muelle de la interfaz. */
   swipe: { dragElastic: 0, transition: SPRING.ui },
   /** Microcelebración: destello de la fila. */

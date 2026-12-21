@@ -15,7 +15,7 @@ import { DEFAULT_VISUALIZATION_PROMPT } from './routineStepKinds'
 type TypedKind = Exclude<RoutineStepKind, 'simple'>
 
 const FIELD_CLASS =
-  'w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-faint focus:border-accent'
+  'w-full rounded-sm border border-border bg-surface px-3 py-2 max-md:min-h-11 text-sm text-text placeholder:text-text-faint focus:border-accent'
 
 function headlineFor(kind: TypedKind, prompt: string | undefined): string {
   switch (kind) {
@@ -125,7 +125,7 @@ function GratitudeFields({
     <div className="space-y-2">
       {values.map((v, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className={cn('w-4 shrink-0 text-right text-xs tabular-nums', journal ? 'text-accent font-semibold' : 'text-text-faint')}>
+          <span className={cn('w-4 shrink-0 text-right text-xs tabular-nums', journal ? 'text-accent font-semibold' : 'text-text-muted')}>
             {i + 1}
           </span>
           <input
@@ -244,9 +244,10 @@ function FocusTaskPicker({ date, entry }: { date: string; entry: { focusTaskId?:
           <button
             key={t.id}
             type="button"
+            aria-pressed={selected}
             onClick={() => void upsertDailyEntry(date, { focusTaskId: t.id })}
             className={cn(
-              'flex items-center gap-2 rounded-sm border px-3 py-2 text-left text-sm transition-colors',
+              'flex items-center gap-2 rounded-sm border px-3 py-2 max-md:min-h-11 text-left text-sm transition-colors',
               selected ? 'border-accent bg-accent-soft text-text' : 'border-border text-text hover:bg-surface-hover',
             )}
           >
@@ -284,13 +285,13 @@ function Echo({
   let text: string | null = null
   if (kind === 'gratitude') {
     const list = yesterday.gratitudes.filter(Boolean)
-    if (list.length) text = `Ayer: "${list.join('", "')}"`
+    if (list.length) text = `Ayer: «${list.join('», «')}»`
   } else if (kind === 'intention' && yesterday.intention) {
     const kept = yesterday.intentionKept === true ? ' · cumplida' : yesterday.intentionKept === false ? ' · no cumplida' : ''
-    text = `Ayer: "${yesterday.intention}"${kept}`
+    text = `Ayer: «${yesterday.intention}»${kept}`
   } else if (kind === 'focusTask' && focusTask) {
     text = `Ayer: ${focusTask.title}`
   }
   if (!text) return null
-  return <p className="mt-3 text-xs italic text-text-faint">{text}</p>
+  return <p className="mt-3 text-xs italic text-text-muted">{text}</p>
 }

@@ -38,12 +38,10 @@ export function RoutineNowCard({ date }: { date: string }) {
       : `desde las ${routine.startTime}`
 
   return (
-    <section aria-label="Rutina de ahora" className="flex items-center gap-3 rounded-md border border-accent/40 bg-accent-soft px-4 py-3">
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-md border bg-surface"
-        style={{ borderColor: `${routine.color}33`, color: routine.color }}
-      >
+    <section aria-label="Rutina de ahora" className="relative flex items-center gap-3 overflow-hidden rounded-md border border-accent/40 bg-accent-soft px-4 py-3">
+      {/* El color de la rutina: filete de 2 px, nunca superficie (DESIGN.md). */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5" style={{ backgroundColor: routine.color }} />
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-md border border-border bg-surface text-text-muted">
         <Icon name={routine.icon} size={17} strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
@@ -52,7 +50,7 @@ export function RoutineNowCard({ date }: { date: string }) {
           {routine.startTime}–{minutesToTime(start + total)} · {when}
         </p>
       </div>
-      <Button className="shrink-0" onClick={() => void startRoutine(routine)}>
+      <Button className="shrink-0 max-md:h-11" onClick={() => void startRoutine(routine)}>
         <Play size={14} strokeWidth={2} /> {inProgress ? 'Continuar' : 'Empezar'}
       </Button>
     </section>
