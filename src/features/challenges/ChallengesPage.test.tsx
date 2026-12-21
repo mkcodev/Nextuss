@@ -42,6 +42,13 @@ function renderPage(path = '/retos') {
 }
 
 const press = (key: string) => fireEvent.keyDown(document.body, { key })
+// La fila aparece en el DOM antes de que React registre los atajos con esa fila (efecto pasivo): se
+// repite la primera `j` hasta que mueve el foco.
+const pressFirstJ = (row: HTMLElement) =>
+  waitFor(() => {
+    press('j')
+    expect(document.activeElement).toBe(row)
+  })
 
 beforeEach(async () => {
   await db.transaction('rw', db.tables, async () => {
@@ -228,8 +235,7 @@ describe('teclado', () => {
     const first = await titleButton('Primero')
     const second = await titleButton('Segundo')
 
-    press('j')
-    expect(document.activeElement).toBe(first)
+    await pressFirstJ(first)
     press('j')
     expect(document.activeElement).toBe(second)
     press('k')
@@ -250,8 +256,7 @@ describe('teclado', () => {
   it('Enter abre la ficha del reto con el cursor', async () => {
     await newReto('Primero')
     renderPage()
-    await titleButton('Primero')
-    press('j')
+    await pressFirstJ(await titleButton('Primero'))
     ;(document.activeElement as HTMLElement).blur()
     press('Enter')
     await screen.findByRole('dialog', { name: 'Primero' })
