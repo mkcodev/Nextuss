@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Pencil, Play, Plus, Repeat } from 'lucide-react'
-import { Button, DropIndicator, EmptyState, Icon, IconButton, Skeleton } from '../../design/primitives'
+import { Button, DropIndicator, EmptyState, Icon, IconButton, MoveButtons, Skeleton } from '../../design/primitives'
 import { getRoutine, getRoutineRunsForDate, listRoutines, moveRoutineBetween } from '../../db/repositories/routines'
 import type { Routine, RoutineRun } from '../../db/types'
+import { announce } from '../../lib/announce'
 import { cn } from '../../lib/cn'
 import { todayKey, WEEKDAY_LABELS_ES, WEEKDAY_ORDER_MON_FIRST } from '../../lib/dates'
 import { reorderNeighbors, type DropPosition } from '../../lib/reorder'
@@ -48,6 +49,14 @@ export function RoutinesPage() {
     const n = reorderNeighbors(list, (r) => r.id, draggedId, targetId, position)
     if (n) void moveRoutineBetween(draggedId, n.before, n.after)
   }
+  // Subir/Bajar con un toque (WCAG 2.5.7): misma función de movimiento que el arrastre y Alt+flechas.
+  const moveBy = (index: number, direction: 'up' | 'down') => {
+    const routine = list[index]
+    const neighbor = list[direction === 'up' ? index - 1 : index + 1]
+    if (!routine || !neighbor) return
+    handleMove(routine.id!, neighbor.id!, direction === 'up' ? 'before' : 'after')
+    announce(`${routine.name} movido a la posición ${direction === 'up' ? index : index + 2} de ${list.length}`)
+  }
   const dnd = useDragReorder({
     mime: ROUTINE_DRAG_MIME,
     onMove: handleMove,
@@ -70,16 +79,16 @@ export function RoutinesPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-6 lg:p-8">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-text">Rutinas</h1>
           <p className="mt-0.5 text-sm text-text-muted">Secuencias de pasos con tiempo, para seguirlas sin pensar.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" loading={creatingTemplate} onClick={() => void createFromTemplate()}>
+          <Button variant="secondary" className="max-md:h-11" loading={creatingTemplate} onClick={() => void createFromTemplate()}>
             Desde plantilla
           </Button>
-          <Button onClick={() => openCreate()}>
+          <Button className="max-md:h-11" onClick={() => openCreate()}>
             <Plus size={14} strokeWidth={2} /> Nueva rutina
           </Button>
         </div>
@@ -98,7 +107,7 @@ export function RoutinesPage() {
           title="Todavía no tienes rutinas"
           description="Por ejemplo, «Mañana»: vestirse 5 min, desayunar 15 min, preparar la mochila 5 min. Luego la sigues paso a paso con un temporizador."
           action={
-            <Button onClick={() => openCreate()} className="text-xs">
+            <Button onClick={() => openCreate()} className="text-xs max-md:h-11">
               <Plus size={13} strokeWidth={2} /> Crear rutina
             </Button>
           }
@@ -116,7 +125,11 @@ export function RoutinesPage() {
               i === cursorIndex && list.length > 1 && 'ring-1 ring-border-strong',
             )}
           >
-            <RoutineRow routine={routine} runsToday={runsToday} />
+            <RoutineRow
+              routine={routine}
+              runsToday={runsToday}
+              move={list.length > 1 ? { index: i, count: list.length, onMove: (d) => moveBy(i, d) } : undefined}
+            />
             <DropIndicator position={dnd.dropPosition(routine.id!)} />
           </li>
         ))}
@@ -125,7 +138,13 @@ export function RoutinesPage() {
   )
 }
 
-function RoutineRow({ routine, runsToday }: { routine: Routine; runsToday: RoutineRun[] }) {
+interface RoutineRowProps {
+  routine: Routine
+  runsToday: RoutineRun[]
+  move?: { index: number; count: number; onMove: (direction: 'up' | 'down') => void }
+}
+
+function RoutineRow({ routine, runsToday, move }: RoutineRowProps) {
   const openEdit = useRoutineFormStore((s) => s.openEdit)
   const activeId = useRoutinePlayerStore((s) => (s.finished ? null : s.routineId))
   const done = isRoutineDone(routine.id!, runsToday)
@@ -133,31 +152,34 @@ function RoutineRow({ routine, runsToday }: { routine: Routine; runsToday: Routi
   const steps = routine.steps.length
 
   return (
-    <div className="flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3">
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-md border"
-        style={{ backgroundColor: `${routine.color}14`, borderColor: `${routine.color}33`, color: routine.color }}
-      >
+    <div className="relative flex flex-wrap items-center gap-3 overflow-hidden rounded-md border border-border bg-surface px-4 py-3">
+      {/* El color de la rutina es un dato de la persona: filete de 2 px, nunca superficie (DESIGN.md). */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5" style={{ backgroundColor: routine.color }} />
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-md border border-border bg-bg-soft text-text-muted">
         <Icon name={routine.icon} size={17} strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-text">{routine.name}</p>
-        <p className="truncate text-xs tabular-nums text-text-muted">
+        <p className="truncate text-sm font-medium text-text" title={routine.name}>
+          {routine.name}
+        </p>
+        <p className="text-xs tabular-nums text-text-muted sm:truncate">
           {steps} {steps === 1 ? 'paso' : 'pasos'} · {formatMinutes(routineTotalMin(routine))} · {scheduleLabel(routine)}
         </p>
+        {done && !inProgress && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-success">
+            <Check size={13} strokeWidth={2.25} aria-hidden="true" /> Hecha hoy
+          </p>
+        )}
       </div>
-      {done && !inProgress && (
-        <span className="hidden items-center gap-1 text-xs font-medium text-success sm:inline-flex">
-          <Check size={13} strokeWidth={2.25} aria-hidden="true" /> Hecha hoy
-        </span>
-      )}
-      <IconButton label={`Editar ${routine.name}`} onClick={() => openEdit(routine)}>
-        <Pencil size={14} strokeWidth={1.75} />
-      </IconButton>
-      <Button size="sm" variant={done && !inProgress ? 'secondary' : 'primary'} onClick={() => void startRoutine(routine)}>
-        <Play size={13} strokeWidth={2} /> {inProgress ? 'Continuar' : done ? 'Repetir' : 'Empezar'}
-      </Button>
+      <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
+        {move && <MoveButtons name={routine.name} index={move.index} count={move.count} onMove={move.onMove} className="flex items-center gap-1 max-sm:mr-auto" />}
+        <IconButton label={`Editar ${routine.name}`} className="max-md:size-11" onClick={() => openEdit(routine)}>
+          <Pencil size={14} strokeWidth={1.75} />
+        </IconButton>
+        <Button size="sm" className="max-md:h-11" variant={done && !inProgress ? 'secondary' : 'primary'} onClick={() => void startRoutine(routine)}>
+          <Play size={13} strokeWidth={2} /> {inProgress ? 'Continuar' : done ? 'Repetir' : 'Empezar'}
+        </Button>
+      </div>
     </div>
   )
 }

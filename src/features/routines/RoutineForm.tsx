@@ -23,7 +23,7 @@ const newStep = (title = '', durationMin = DEFAULT_STEP_MIN): RoutineStep => ({
 
 const dayButton = (on: boolean) =>
   cn(
-    'grid size-8 place-items-center rounded-sm border text-xs font-medium transition-colors',
+    'grid size-8 place-items-center max-md:h-11 max-md:w-full rounded-sm border text-xs font-medium transition-colors',
     on ? 'border-accent bg-accent-soft text-accent' : 'border-border text-text-muted hover:bg-surface-hover hover:text-text',
   )
 
@@ -138,8 +138,8 @@ export function RoutineForm() {
           <ol className="space-y-1.5">
             {steps.map((step, i) => (
               <li key={step.id} className="group flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
-                <span aria-hidden="true" className="w-4 shrink-0 text-right text-xs tabular-nums text-text-faint">
+              <div className="flex items-center gap-2 max-md:flex-wrap">
+                <span aria-hidden="true" className="w-4 shrink-0 text-right text-xs tabular-nums text-text-muted">
                   {i + 1}
                 </span>
                 <input
@@ -167,19 +167,19 @@ export function RoutineForm() {
                     }
                   }}
                   placeholder={i === 0 ? 'Primer paso, p. ej. «Vestirse»' : 'Siguiente paso'}
-                  className="h-8 min-w-0 flex-1 rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent"
+                  className="h-8 min-w-0 flex-1 max-md:h-11 max-md:basis-[calc(100%-1.5rem)] rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent"
                 />
-                <label className="flex shrink-0 items-center gap-1 text-xs text-text-muted">
+                <label className="flex shrink-0 items-center gap-1 text-xs text-text-muted max-md:pl-6">
                   <NumberInput
                     aria-label={`Minutos del paso ${i + 1}`}
                     value={step.durationMin}
                     onChange={(n) => updateStep(step.id, { durationMin: Math.min(n, 240) })}
                     max={240}
-                    className="w-14"
+                    className="w-14 max-md:h-11"
                   />
                   min
                 </label>
-                <div className="w-28 shrink-0">
+                <div className="w-28 shrink-0 max-md:w-auto max-md:flex-1">
                   <Select
                     aria-label={`Tipo del paso ${i + 1}`}
                     value={step.kind ?? 'simple'}
@@ -187,7 +187,7 @@ export function RoutineForm() {
                       const kind = e.target.value as RoutineStepKind
                       updateStep(step.id, { kind, prompt: kind === 'visualization' ? (step.prompt ?? '') : undefined })
                     }}
-                    className="h-8 text-xs"
+                    className="h-8 text-xs max-md:h-11"
                   >
                     {ROUTINE_STEP_KIND_ORDER.map((kind) => (
                       <option key={kind} value={kind}>
@@ -196,8 +196,8 @@ export function RoutineForm() {
                     ))}
                   </Select>
                 </div>
-                <div className="flex shrink-0 opacity-60 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                  <IconButton type="button" label="Subir paso" onClick={() => moveStep(i, -1)} disabled={i === 0} className="p-1.5 disabled:opacity-30">
+                <div className="flex shrink-0 max-md:w-full max-md:justify-end max-md:opacity-100 opacity-60 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                  <IconButton type="button" label="Subir paso" onClick={() => moveStep(i, -1)} disabled={i === 0} className="p-1.5 max-md:size-11 disabled:opacity-30">
                     <ArrowUp size={14} strokeWidth={1.75} />
                   </IconButton>
                   <IconButton
@@ -205,11 +205,11 @@ export function RoutineForm() {
                     label="Bajar paso"
                     onClick={() => moveStep(i, 1)}
                     disabled={i === steps.length - 1}
-                    className="p-1.5 disabled:opacity-30"
+                    className="p-1.5 max-md:size-11 disabled:opacity-30"
                   >
                     <ArrowDown size={14} strokeWidth={1.75} />
                   </IconButton>
-                  <IconButton type="button" label="Quitar paso" onClick={() => removeStep(i)} className="p-1.5 hover:text-danger">
+                  <IconButton type="button" label="Quitar paso" onClick={() => removeStep(i)} className="p-1.5 max-md:size-11 hover:text-danger">
                     <X size={14} strokeWidth={1.75} />
                   </IconButton>
                 </div>
@@ -220,17 +220,17 @@ export function RoutineForm() {
                   value={step.prompt ?? ''}
                   onChange={(e) => updateStep(step.id, { prompt: e.target.value })}
                   placeholder={DEFAULT_VISUALIZATION_PROMPT}
-                  className="ml-6 h-8 min-w-0 rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent"
+                  className="ml-6 h-8 max-md:h-11 min-w-0 rounded-sm border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent"
                 />
               )}
               </li>
             ))}
           </ol>
           {stepsError && <p className="mt-1.5 text-xs text-danger">Añade al menos un paso con nombre.</p>}
-          <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => addStepAfter(steps.length - 1)}>
+          <Button type="button" variant="ghost" size="sm" className="mt-2 max-md:h-11" onClick={() => addStepAfter(steps.length - 1)}>
             <Plus size={14} strokeWidth={2} /> Añadir paso
           </Button>
-          <p className="mt-1 text-xs text-text-faint">Enter añade otro paso · Alt + flechas lo mueve</p>
+          <p className="mt-1 text-xs text-text-muted max-md:hidden">Enter añade otro paso · Alt + flechas lo mueve</p>
         </fieldset>
 
         <div className="mt-4">
@@ -242,17 +242,17 @@ export function RoutineForm() {
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className="h-8 rounded-sm border border-border bg-surface px-2 text-sm text-text focus:border-accent"
+                  className="h-8 rounded-sm border border-border bg-surface px-2 max-md:h-11 text-sm text-text focus:border-accent"
                 />
                 {startTime && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setStartTime('')}>
+                  <Button type="button" variant="ghost" size="sm" className="max-md:h-11" onClick={() => setStartTime('')}>
                     Quitar hora
                   </Button>
                 )}
               </div>
             </FormRow>
             <FormRow label="Días" top>
-              <div role="group" aria-label="Días de la semana" className="flex gap-1">
+              <div role="group" aria-label="Días de la semana" className="flex gap-1 max-md:grid max-md:grid-cols-4">
                 {WEEKDAY_ORDER_MON_FIRST.map((day) => (
                   <button
                     key={day}
@@ -282,19 +282,19 @@ export function RoutineForm() {
 
         <div className="sticky -bottom-6 -mx-6 -mb-6 mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-6 py-3">
           {isEdit ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger">
+            <Button type="button" variant="ghost" size="sm" onClick={() => void handleDelete()} className="hover:text-danger max-md:h-11">
               <Trash2 size={14} strokeWidth={1.75} /> Eliminar
             </Button>
           ) : (
             <span />
           )}
           <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" onClick={close}>
+            <Button type="button" variant="ghost" className="max-md:h-11" onClick={close}>
               Cancelar
             </Button>
-            <Button type="submit" loading={saving} title="Ctrl + Enter" aria-keyshortcuts="Control+Enter">
+            <Button type="submit" className="max-md:h-11" loading={saving} title="Ctrl + Enter" aria-keyshortcuts="Control+Enter">
               {isEdit ? 'Guardar rutina' : 'Crear rutina'}
-              <kbd aria-hidden="true" className="ml-1 rounded-xs border border-current/40 px-1 text-xs font-medium">
+              <kbd aria-hidden="true" className="ml-1 max-md:hidden rounded-xs border border-current/40 px-1 text-xs font-medium">
                 Ctrl&nbsp;↵
               </kbd>
             </Button>

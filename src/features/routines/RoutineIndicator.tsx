@@ -26,7 +26,7 @@ export function RoutineIndicator() {
       type="button"
       onClick={() => s.setVisible(true)}
       aria-label={`Rutina ${s.name}, paso ${s.index + 1} de ${s.steps.length}: ${step?.title ?? ''}. Quedan ${formatTime(remaining)}${s.running ? '' : ', en pausa'}. Volver a la rutina`}
-      className="flex h-8 max-w-56 items-center gap-1.5 rounded-sm border border-accent/40 bg-accent-soft px-2.5 text-ui font-medium tabular-nums text-accent transition-colors hover:border-accent"
+      className="flex h-8 max-md:h-11 max-w-56 items-center gap-1.5 rounded-sm border border-accent/40 bg-accent-soft px-2.5 text-ui font-medium tabular-nums text-accent transition-colors hover:border-accent"
     >
       {s.running ? <Repeat size={14} strokeWidth={1.75} className="shrink-0" /> : <Pause size={14} strokeWidth={1.75} className="shrink-0" />}
       <span className="hidden truncate sm:inline">{step?.title}</span>
